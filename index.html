@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>러비너프 (LOVENOUGH) · AI 타로 &amp; 1:1 전화타로</title>
+  <!-- Pretendard, Noto Serif KR & Noto Sans KR -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: '#FFF9FA',
+            blushSoft: '#FCEEF1',
+            rose: '#D86B85',
+            roseDeep: '#B84E6A',
+            rosePale: '#F5D5DD',
+            plum: '#23192D',
+            plumCard: '#2E213C',
+            gold: '#E8C99B',
+            goldDeep: '#B98E58',
+            ink: '#241B20',
+            muted: '#7A6A72',
+            line: '#F2E5E9'
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Noto Serif KR', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #F6ECEF 0%, #EFE2E7 100%);
+      color: #241B20;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: #FFF9FA;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      box-shadow: 0 24px 72px rgba(35, 25, 45, 0.12);
+    }
+
+    @media (min-width: 460px) {
+      body { padding: 20px 0; }
+      .app-shell {
+        min-height: 860px;
+        border-radius: 32px;
+        border: 4px solid #FFFFFF;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Ambient Sparkle & Scene Animations */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .anim-twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+    .anim-twinkle-slow { animation: twinkle 5.2s ease-in-out infinite 1.2s; }
+
+    @keyframes floatSparkle {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(-75px) translateX(10px); opacity: 0; }
+    }
+    .sparkle-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFF8E7 0%, rgba(232, 201, 155, 0) 70%);
+      pointer-events: none;
+      animation: floatSparkle 6.5s ease-in-out infinite;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-24px); opacity: 0; }
+      20% { opacity: 0.65; }
+      90% { opacity: 0.55; }
+      100% { transform: translateY(150px); opacity: 0; }
+    }
+    .anim-rain { animation: rainFall 2.4s linear infinite; }
+
+    @keyframes petalDrift {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      18% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% { transform: translate(-36px, 95px) rotate(135deg); opacity: 0; }
+    }
+    .anim-petal { animation: petalDrift 7.5s ease-in-out infinite; }
+
+    @keyframes auroraWave {
+      0%, 100% { opacity: 0.35; transform: translateX(0px) scaleY(1); }
+      50% { opacity: 0.72; transform: translateX(10px) scaleY(1.06); }
+    }
+    .anim-aurora { animation: auroraWave 7s ease-in-out infinite; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow { animation: spinSlow 7s linear infinite; }
+
+    /* 3D Card Flip for Daily Tarot */
+    .flip-scene { perspective: 1000px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.72s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-scene.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .flip-front { transform: rotateY(180deg); }
+
+    /* 3x2 Tarot Picker */
+    .pick-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .pick-card:hover { transform: translateY(-4px); }
+    .pick-card.selected {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 0 0 2.5px #E8C99B, 0 12px 24px rgba(216, 107, 133, 0.38);
+    }
+
+    /* Blurred Paywall Veil */
+    .blur-veil {
+      filter: blur(5.5px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      .app-shell {
+        max-width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+      .no-print { display: none !important; }
+      .print-break { break-inside: avoid; margin-bottom: 14px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[130] hidden bg-plum text-white text-[12.5px] font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-gold/50 max-w-[90vw] text-center no-print"></div>
+
+  <!-- =========================================================
+       MODALS & DRAWERS
+  ========================================================== -->
+
+  <!-- 1. Search Modal -->
+  <div id="search-modal" class="fixed inset-0 z-[90] hidden bg-black/45 backdrop-blur-[2px] flex items-start justify-center pt-16 px-4 no-print" onclick="if(event.target===this) closeModal('search-modal')">
+    <div class="w-full max-w-[400px] bg-white rounded-[24px] p-4 shadow-2xl border border-line fade-up">
+      <div class="flex items-center gap-2 border-b border-line pb-3">
+        <svg class="text-rose shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input id="search-input" type="text" oninput="renderSearchResults()" placeholder="속마음, 재회, 좋아하는 사람, 2027 검색..." class="flex-1 text-[14px] text-ink bg-transparent outline-none placeholder-[#A898A0]" />
+        <button type="button" onclick="closeModal('search-modal')" class="text-[12px] font-semibold text-muted px-2 py-1">닫기</button>
+      </div>
+      <div id="search-results" class="mt-3 flex flex-col gap-2 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 2. Hamburger Drawer (≡) -->
+  <div id="menu-drawer" class="fixed inset-0 z-[90] hidden bg-black/50 backdrop-blur-[2px] flex justify-end no-print" onclick="if(event.target===this) closeModal('menu-drawer')">
+    <div class="w-[86%] max-w-[340px] h-full bg-white p-5 flex flex-col gap-4 overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line pb-3.5">
+        <div class="flex items-center gap-1.5">
+          <span class="font-serif text-[20px] font-bold text-rose tracking-tight">러비너프</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D86B85" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10.5c2.2 0 3.8-1.6 3.8-3.7S14.2 3 12 3 8.2 4.6 8.2 6.8s1.6 3.7 3.8 3.7z"/>
+            <path d="M12 10.5V21"/>
+            <path d="M12 15.8c-2.2 0-3.6-1.2-3.8-2.8"/>
+            <path d="M12 14c2.2 0 3.6-1.2 3.8-2.8"/>
+          </svg>
+        </div>
+        <button type="button" onclick="closeModal('menu-drawer')" class="w-8 h-8 rounded-full bg-blush text-ink font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Brand & Coin Notice -->
+      <div class="bg-blush border border-line rounded-2xl p-4">
+        <p class="text-[10.5px] font-bold tracking-wider text-rose uppercase">LOVENOUGH TAROT</p>
+        <p class="font-serif text-[15px] font-bold text-ink mt-1">감성 AI 타로 &amp; 1:1 전화타로</p>
+        <p class="text-[12px] text-muted mt-1 leading-relaxed">
+          신규 가입 무료 <strong>10,000코인</strong>은 1:1 전화타로 상담 전용 혜택이며, AI 리포트 열람 시 차감되지 않습니다.
+        </p>
+      </div>
+
+      <!-- Direct Ad URLs Copy Tool -->
+      <div class="border border-line rounded-2xl p-3.5 bg-white">
+        <p class="text-[12.5px] font-bold text-ink mb-1">광고 직행 링크 복사 (Direct Ad URLs)</p>
+        <p class="text-[11px] text-muted mb-2.5 leading-relaxed">
+          광고·SNS 유입 시 홈을 거치지 않고 각 상품의 9:16 풀스크린 표지로 바로 연결됩니다.
+        </p>
+        <div id="drawer-ad-links" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <!-- Local Image Preview Test -->
+      <div class="border-t border-line pt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <p class="text-[12.5px] font-bold text-ink">로컬 이미지 미리보기 테스트</p>
+          <button type="button" onclick="resetLocalPreviewImages()" class="text-[11px] font-semibold text-rose underline">초기화</button>
+        </div>
+        <p class="text-[11px] text-muted mb-3 leading-relaxed">
+          Git 배포 시 <code class="bg-blush px-1 py-0.5 rounded text-roseDeep">cover1.png</code>~<code class="bg-blush px-1 py-0.5 rounded text-roseDeep">cover4.png</code>를 같은 폴더(또는 <code class="bg-blush px-1 py-0.5 rounded">images/</code>)에 넣으면 자동 로드됩니다.
+        </p>
+        <div id="drawer-upload-list" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 1.4s Mystical Reading Transition Overlay -->
+  <div id="reading-overlay" class="fixed inset-0 z-[105] hidden bg-plum/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white no-print">
+    <div class="relative w-24 h-24 flex items-center justify-center mb-5">
+      <svg class="w-24 h-24 spin-slow text-gold/65" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5"/>
+        <circle cx="50" cy="50" r="32" stroke="#D86B85" stroke-width="1" opacity="0.75"/>
+      </svg>
+      <span class="absolute text-2xl text-gold">✦</span>
+    </div>
+    <p class="text-[11px] font-bold tracking-[0.22em] text-gold uppercase mb-1.5">LOVENOUGH TAROT</p>
+    <h3 class="font-serif text-[20px] font-bold">선택하신 3장의 카드를 펼치고 있어요</h3>
+    <p class="text-[13px] text-[#D8C8D4] mt-2 leading-relaxed">78장 정통 타로 덱의 상징과 현재 흐름을<br/>차분하게 연결하는 중입니다.</p>
+  </div>
+
+  <!-- 4. Tarot Card Zoom Modal -->
+  <div id="card-zoom-modal" class="fixed inset-0 z-[110] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-5 no-print" onclick="if(event.target===this) closeModal('card-zoom-modal')">
+    <div class="w-full max-w-[355px] bg-plumCard border border-gold/45 rounded-[24px] p-5 text-white flex flex-col items-center gap-3.5 shadow-2xl fade-up">
+      <div class="w-full flex items-center justify-between gap-2">
+        <span id="zoom-deck-badge" class="text-[11px] font-bold bg-gold text-plum px-2.5 py-0.5 rounded-full"></span>
+        <span id="zoom-orient-badge" class="text-[11px] font-bold bg-rose/35 text-[#FFD5DF] px-2.5 py-0.5 rounded-full"></span>
+        <button type="button" onclick="closeModal('card-zoom-modal')" class="ml-auto w-8 h-8 rounded-full bg-white/10 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="zoom-svg-box" class="w-[180px] aspect-[2/3] rounded-xl overflow-hidden border border-gold/75 shadow-2xl"></div>
+      <div class="text-center">
+        <h3 id="zoom-title" class="font-serif text-[19px] font-bold text-[#F7E3C6]"></h3>
+        <p id="zoom-keywords" class="text-[12px] text-[#FFB8CA] font-medium mt-1"></p>
+      </div>
+      <p id="zoom-meaning" class="w-full text-[13px] text-[#EAE0E8] leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3.5"></p>
+    </div>
+  </div>
+
+  <!-- 5. Mobile PG Simple Payment Bottom Sheet (NO 휴대폰 소액결제) -->
+  <div id="pg-modal" class="fixed inset-0 z-[110] hidden bg-black/70 backdrop-blur-[2px] flex items-end justify-center no-print" onclick="if(event.target===this) closeModal('pg-modal')">
+    <div class="w-full max-w-[430px] bg-white text-ink rounded-t-[28px] p-5 pb-7 shadow-2xl flex flex-col gap-4 fade-up">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold text-roseDeep bg-blushSoft px-2.5 py-1 rounded-full">러비너프 간편결제</span>
+        <button type="button" onclick="closeModal('pg-modal')" class="w-8 h-8 rounded-full bg-blush text-ink font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div>
+        <p id="pg-prod-title" class="text-[13px] font-semibold text-muted"></p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-[25px] font-extrabold text-roseDeep">4,900원</span>
+          <span class="text-[13px] text-muted line-through">9,900원</span>
+          <span class="text-[11px] font-bold text-roseDeep bg-blushSoft px-2 py-0.5 rounded-full">50% 오픈 특가</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-[12px] font-bold text-ink mb-2">결제 수단 선택</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="selectPgMethod(this)" class="pg-btn py-3 rounded-xl border-2 border-rose bg-blushSoft text-roseDeep text-[13px] font-bold">카카오페이</button>
+          <button type="button" onclick="selectPgMethod(this)" class="pg-btn py-3 rounded-xl border border-line bg-white text-ink text-[13px] font-medium">토스페이</button>
+          <button type="button" onclick="selectPgMethod(this)" class="pg-btn py-3 rounded-xl border border-line bg-white text-ink text-[13px] font-medium">네이버페이</button>
+          <button type="button" onclick="selectPgMethod(this)" class="pg-btn py-3 rounded-xl border border-line bg-white text-ink text-[13px] font-medium">신용·체크카드</button>
+        </div>
+      </div>
+
+      <div class="bg-blush border border-rosePale rounded-xl p-3 text-[11.5px] text-[#5B3B47] leading-relaxed">
+        신규 가입 시 지급되는 무료 10,000코인은 1:1 전화타로 상담 전용 혜택이며, AI 타로 심층 리포트는 간편결제로 별도 이용 가능합니다.
+      </div>
+
+      <button type="button" id="pg-pay-btn" onclick="completePgPayment()" class="w-full py-4 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[15px] font-bold shadow-lg active:scale-[0.98] transition-transform">
+        4,900원 결제하고 심층 8P 열기
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. 1:1 Phone Tarot Consultation Connection Modal -->
+  <div id="phone-modal" class="fixed inset-0 z-[110] hidden bg-black/70 backdrop-blur-[2px] flex items-end justify-center no-print" onclick="if(event.target===this) closeModal('phone-modal')">
+    <div class="w-full max-w-[430px] bg-white text-ink rounded-t-[28px] p-5 pb-7 max-h-[82vh] overflow-y-auto shadow-2xl flex flex-col gap-4 fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-roseDeep bg-blushSoft px-2.5 py-0.5 rounded-full">신규 가입 무료 10,000코인 전용</span>
+          <h3 class="font-serif text-[19px] font-bold text-ink mt-1.5">1:1 실시간 전화타로 연결</h3>
+        </div>
+        <button type="button" onclick="closeModal('phone-modal')" class="w-8 h-8 rounded-full bg-blush text-ink font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="phone-modal-body" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN MOBILE APP SHELL
+  ========================================================== -->
+  <div class="app-shell">
+
+    <!-- *********************************************************
+         PLATFORM SHELL (HOME + 4 TABS)
+    ********************************************************** -->
+    <div id="platform-shell" class="flex-1 flex flex-col">
+
+      <!-- Clean White Sticky Header -->
+      <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between no-print">
+        <button type="button" onclick="switchTab('home')" class="flex items-center gap-1.5 text-left">
+          <span class="font-serif text-[21px] font-bold text-rose tracking-tight">러비너프</span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D86B85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10.5c2.2 0 3.8-1.6 3.8-3.7S14.2 3 12 3 8.2 4.6 8.2 6.8s1.6 3.7 3.8 3.7z"/>
+            <path d="M12 5.2c.9 0 1.6.7 1.6 1.6S12.9 8.4 12 8.4"/>
+            <path d="M12 10.5V21"/>
+            <path d="M12 15.8c-2.2 0-3.6-1.2-3.8-2.8"/>
+            <path d="M12 14c2.2 0 3.6-1.2 3.8-2.8"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="openSearchModal()" class="w-9 h-9 rounded-full hover:bg-blush flex items-center justify-center text-ink" aria-label="검색">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          </button>
+          <button type="button" onclick="openMenuDrawer()" class="w-9 h-9 rounded-full hover:bg-blush flex items-center justify-center text-ink" aria-label="메뉴">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: 홈 (Clean 2x2 Poster Grid) -->
+      <main id="tab-home" class="flex-1 px-4 pt-5 pb-24">
+        <div id="home-poster-grid" class="grid grid-cols-2 gap-3.5"></div>
+      </main>
+
+      <!-- TAB 2: 전화 상담 (Tarot/Fortune ONLY) -->
+      <main id="tab-counsel" class="hidden flex-1 px-4 pt-4 pb-24 flex flex-col gap-4">
+        <div class="bg-gradient-to-br from-plum via-[#3C2242] to-[#5E2C49] text-white rounded-[20px] p-5 shadow-md">
+          <span class="inline-block text-[10.5px] font-bold bg-gold text-plum px-2.5 py-0.5 rounded-full">신규 가입 10,000코인 무료</span>
+          <h2 class="font-serif text-[19px] font-bold mt-2 leading-snug">1:1 실시간 전화타로 · 운세 상담</h2>
+          <p class="text-[12px] text-[#EBDCE4] mt-1.5 leading-relaxed">
+            AI 리포트에서 더 깊이 묻고 싶은 속마음과 타이밍을 러비너프 전속 타로 마스터와 바로 통화로 확인해 보세요.
+          </p>
+        </div>
+        <div id="counselor-list" class="flex flex-col gap-3"></div>
+      </main>
+
+      <!-- TAB 3: 오늘의 운세 (Daily Free 1-Card Flip) -->
+      <main id="tab-daily" class="hidden flex-1 px-4 pt-4 pb-24 flex flex-col gap-4">
+        <div>
+          <span class="text-[11px] font-bold text-roseDeep bg-blushSoft px-2.5 py-0.5 rounded-full">매일 1회 무료</span>
+          <h2 class="font-serif text-[21px] font-bold text-ink mt-1.5">오늘의 1카드 타로</h2>
+          <p class="text-[12.5px] text-muted mt-0.5">카드를 터치해 오늘의 연애운·재물운·행운 컬러를 확인해 보세요.</p>
+        </div>
+
+        <div class="bg-white border border-line rounded-[22px] p-5 flex flex-col items-center text-center gap-4 shadow-2xs">
+          <div id="daily-flip-scene" onclick="flipDailyCard()" class="flip-scene w-[160px] aspect-[2/3] cursor-pointer">
+            <div class="flip-inner">
+              <div id="daily-back-face" class="flip-face"></div>
+              <div id="daily-front-face" class="flip-face flip-front"></div>
+            </div>
+          </div>
+
+          <p id="daily-prompt" class="text-[13px] font-bold text-rose">✦ 카드를 터치해서 오늘의 시그널을 확인하세요</p>
+
+          <div id="daily-result" class="hidden w-full flex flex-col gap-3 fade-up">
+            <div>
+              <h3 id="daily-card-title" class="font-serif text-[18px] font-bold text-ink"></h3>
+              <p id="daily-card-desc" class="text-[13px] text-muted mt-1 leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-blush border border-line rounded-xl py-2.5">
+                <span class="text-[11px] text-muted block">연애운</span>
+                <strong id="daily-love-score" class="text-[15.5px] font-bold text-roseDeep">92%</strong>
+              </div>
+              <div class="bg-blush border border-line rounded-xl py-2.5">
+                <span class="text-[11px] text-muted block">재물운</span>
+                <strong id="daily-wealth-score" class="text-[15.5px] font-bold text-goldDeep">86%</strong>
+              </div>
+              <div class="bg-blush border border-line rounded-xl py-2.5">
+                <span class="text-[11px] text-muted block">행운 컬러</span>
+                <strong id="daily-color" class="text-[12.5px] font-bold text-ink">로즈핑크</strong>
+              </div>
+            </div>
+            <button type="button" onclick="openProductCover('mind')" class="w-full py-3.5 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[13.5px] font-bold shadow-sm">
+              그 사람의 속마음 자세히 보기 →
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 4: 보관함 -->
+      <main id="tab-archive" class="hidden flex-1 px-4 pt-4 pb-24 flex flex-col gap-4">
+        <div>
+          <h2 class="font-serif text-[21px] font-bold text-ink">보관함</h2>
+          <p class="text-[12.5px] text-muted mt-0.5">열람 완료한 8페이지 AI 타로 리포트가 영구 보관됩니다.</p>
+        </div>
+        <div id="archive-list" class="flex flex-col gap-3"></div>
+      </main>
+
+      <!-- Fixed Bottom 4-Tab Navigation Bar -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-white/95 backdrop-blur-md border-t border-line grid grid-cols-4 py-2 pb-2.5 no-print">
+        <button type="button" id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center gap-0.5 text-rose">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/>
+            <path d="M12 16.5c-1.8-1.2-3-2.6-3-4.2 0-1.1.8-1.8 1.8-1.8.6 0 1 .3 1.2.7.2-.4.6-.7 1.2-.7 1 0 1.8.7 1.8 1.8 0 1.6-1.2 3-3 4.2z"/>
+          </svg>
+          <span class="text-[11px] font-bold">홈</span>
+        </button>
+        <button type="button" id="nav-counsel" onclick="switchTab('counsel')" class="flex flex-col items-center gap-0.5 text-muted">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <span class="text-[11px] font-medium">전화 상담</span>
+        </button>
+        <button type="button" id="nav-daily" onclick="switchTab('daily')" class="flex flex-col items-center gap-0.5 text-muted">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="3" width="11" height="16" rx="2"/>
+            <path d="M9 7h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9"/>
+          </svg>
+          <span class="text-[11px] font-medium">오늘의 운세</span>
+        </button>
+        <button type="button" id="nav-archive" onclick="switchTab('archive')" class="relative flex flex-col items-center gap-0.5 text-muted">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="4" rx="1"/>
+            <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>
+            <line x1="10" y1="13" x2="14" y2="13"/>
+          </svg>
+          <span class="text-[11px] font-medium">보관함</span>
+          <span id="archive-badge" class="hidden absolute -top-0.5 right-5 bg-rose text-white text-[9.5px] font-bold min-w-[15px] h-[15px] rounded-full flex items-center justify-center px-1">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- *********************************************************
+         UNIFIED 6-STEP FULL FUNNEL SHELL
+    ********************************************************** -->
+    <div id="funnel-shell" class="hidden flex-1 min-h-screen flex flex-col relative bg-blush">
+
+      <!-- STEP 0: 9:16 Fullscreen Cover -->
+      <section id="f-step-0" class="relative flex-1 min-h-screen flex flex-col justify-between overflow-hidden bg-plum">
+        <!-- Fullscreen Cover Media Layer -->
+        <div id="cover-media-layer" class="absolute inset-0 z-0 pointer-events-none"></div>
+
+        <!-- Subtle Ambient Floating Sparkles -->
+        <div class="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+          <span class="sparkle-dot w-2 h-2 left-[18%] top-[62%]" style="animation-delay:0s;"></span>
+          <span class="sparkle-dot w-1.5 h-1.5 left-[42%] top-[54%]" style="animation-delay:1.8s;"></span>
+          <span class="sparkle-dot w-2.5 h-2.5 left-[74%] top-[66%]" style="animation-delay:3.2s;"></span>
+          <span class="sparkle-dot w-1.5 h-1.5 left-[84%] top-[48%]" style="animation-delay:4.6s;"></span>
+          <span class="sparkle-dot w-2 h-2 left-[28%] top-[44%]" style="animation-delay:2.5s;"></span>
+        </div>
+
+        <!-- Top-Left Back Pill + Upper 35% Open Sky Title -->
+        <div class="relative z-10 px-5 pt-5 flex flex-col">
+          <div>
+            <button type="button" onclick="exitFunnel('home')" class="inline-flex items-center gap-1 bg-plum/45 backdrop-blur-md border border-white/25 text-white text-[12.5px] font-medium px-3.5 py-1.5 rounded-full hover:bg-plum/65 transition-colors">
+              &lt; 전체 타로
+            </button>
+          </div>
+
+          <div class="text-center mt-10 px-2">
+            <p class="text-[11.5px] font-bold tracking-[0.24em] text-gold uppercase">LOVENOUGH TAROT</p>
+            <h1 id="cover-title" class="font-serif text-[33px] font-bold text-white leading-tight mt-2 drop-shadow-[0_4px_20px_rgba(35,25,45,0.75)]"></h1>
+            <p id="cover-subtitle" class="text-[14px] text-white/90 mt-2.5 drop-shadow"></p>
+          </div>
+        </div>
+
+        <!-- Bottom 25% Dark Twilight Gradient + Full-Width Pill CTA -->
+        <div class="relative z-10 px-5 pt-24 pb-9 bg-gradient-to-t from-plum/95 via-plum/55 to-transparent">
+          <button type="button" onclick="goFunnelStep(1)" class="w-full py-4 rounded-full bg-gradient-to-r from-[#E5839A] via-rose to-roseDeep text-white text-[16px] font-bold shadow-[0_10px_28px_rgba(216,107,133,0.48)] active:scale-[0.98] transition-transform">
+            무료로 타로 보기
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 1: Input 1/2 (Basic Info) -->
+      <section id="f-step-1" class="hidden flex-1 bg-blush p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" onclick="goFunnelStep(0)" class="text-[13px] font-semibold text-muted hover:text-ink py-1">&lt; 이전</button>
+            <span class="text-[12px] font-bold text-roseDeep bg-white border border-line px-3 py-0.5 rounded-full">1 / 2</span>
+            <span class="w-10"></span>
+          </div>
+          <div class="w-full h-1.5 bg-rosePale/60 rounded-full overflow-hidden mb-6">
+            <div class="w-1/2 h-full bg-gradient-to-r from-rose to-roseDeep rounded-full"></div>
+          </div>
+
+          <h2 class="font-serif text-[22px] font-bold text-ink leading-snug">기본 정보를 알려주세요</h2>
+          <p class="text-[13px] text-muted mt-1 mb-5">입력하신 정보로 나만의 타로 리포트가 작성됩니다.</p>
+
+          <div class="bg-white border border-line rounded-[22px] p-5 flex flex-col gap-5 shadow-2xs">
+            <div>
+              <label for="inp-user-name" class="block text-[12.5px] font-bold text-ink mb-2">이름 또는 닉네임</label>
+              <input id="inp-user-name" type="text" placeholder="예: 서연" class="w-full bg-blush border border-line focus:border-rose rounded-xl px-4 py-3 text-[14.5px] text-ink outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-bold text-ink mb-2">성별</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="gen-f" onclick="setGender('여성')" class="py-3 rounded-xl border-2 border-rose bg-blushSoft text-roseDeep text-[14px] font-bold">여성</button>
+                <button type="button" id="gen-m" onclick="setGender('남성')" class="py-3 rounded-xl border border-line bg-white text-muted text-[14px] font-medium">남성</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="inp-birth" class="block text-[12.5px] font-bold text-ink mb-2">생년월일 <span class="text-muted font-normal">(선택)</span></label>
+              <input id="inp-birth" type="date" value="1997-05-14" class="w-full bg-blush border border-line focus:border-rose rounded-xl px-4 py-3 text-[14px] text-ink outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="submitStep1()" class="w-full mt-6 py-4 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[15.5px] font-bold shadow-md active:scale-[0.98] transition-transform">
+          다음으로
+        </button>
+      </section>
+
+      <!-- STEP 2: Input 2/2 (Context & Focus) -->
+      <section id="f-step-2" class="hidden flex-1 bg-blush p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" onclick="goFunnelStep(1)" class="text-[13px] font-semibold text-muted hover:text-ink py-1">&lt; 이전</button>
+            <span class="text-[12px] font-bold text-roseDeep bg-white border border-line px-3 py-0.5 rounded-full">2 / 2</span>
+            <span class="w-10"></span>
+          </div>
+          <div class="w-full h-1.5 bg-rosePale/60 rounded-full overflow-hidden mb-6">
+            <div class="w-full h-full bg-gradient-to-r from-rose to-roseDeep rounded-full"></div>
+          </div>
+
+          <h2 id="s2-heading" class="font-serif text-[22px] font-bold text-ink leading-snug"></h2>
+          <p class="text-[13px] text-muted mt-1 mb-5">현재 상황에 맞게 선택할수록 리포트가 정교해집니다.</p>
+
+          <div class="bg-white border border-line rounded-[22px] p-5 flex flex-col gap-5 shadow-2xs">
+            <div>
+              <label id="s2-sit-label" class="block text-[12.5px] font-bold text-ink mb-2.5"></label>
+              <div id="s2-sit-cards" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <div>
+              <label id="s2-q-label" class="block text-[12.5px] font-bold text-ink mb-2"></label>
+              <select id="s2-q-select" class="w-full bg-blush border border-line focus:border-rose rounded-xl px-4 py-3.5 text-[13.5px] font-medium text-ink outline-none"></select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="openStep3()" class="w-full mt-6 py-4 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[15.5px] font-bold shadow-md active:scale-[0.98] transition-transform">
+          타로 카드 선택하기
+        </button>
+      </section>
+
+      <!-- STEP 3: 3x2 Minimalist Tarot Card Selection -->
+      <section id="f-step-3" class="hidden flex-1 bg-gradient-to-b from-plumCard to-plum text-white p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" onclick="goFunnelStep(2)" class="text-[13px] font-medium text-white/75 hover:text-white py-1">&lt; 이전</button>
+            <span class="text-[12px] font-bold text-gold bg-white/10 px-3 py-0.5 rounded-full">카드 3장 선택</span>
+            <span class="w-10"></span>
+          </div>
+
+          <div class="text-center mb-5">
+            <h2 class="font-serif text-[21px] font-bold text-white">마음이 끌리는 카드 3장을 골라주세요</h2>
+            <p class="text-[12.5px] text-[#D3C4D0] mt-1">질문을 마음속으로 떠올리며 직관적으로 터치해 보세요.</p>
+          </div>
+
+          <!-- 3 Visual Slot Indicators -->
+          <div class="grid grid-cols-3 gap-2 mb-5">
+            <div id="slot-ind-0" class="rounded-xl border border-gold/60 bg-gold/15 p-2 text-center transition-all"></div>
+            <div id="slot-ind-1" class="rounded-xl border border-white/15 bg-white/5 p-2 text-center transition-all"></div>
+            <div id="slot-ind-2" class="rounded-xl border border-white/15 bg-white/5 p-2 text-center transition-all"></div>
+          </div>
+
+          <!-- Clean 3x2 Grid of 6 Gold-Foil Dark-Plum Card Backs -->
+          <div id="card-grid-6" class="grid grid-cols-3 gap-3 px-1"></div>
+        </div>
+
+        <div class="flex flex-col gap-2.5 mt-5">
+          <button type="button" id="btn-auto-pick" onclick="autoPickThree()" class="w-full py-3.5 rounded-full bg-gold/15 border border-gold/55 text-[#F7E5C8] text-[13.5px] font-bold hover:bg-gold/25 transition-colors">
+            ✨ 운명에 맡기고 3장 한 번에 뽑기
+          </button>
+          <button type="button" id="btn-reveal" disabled onclick="runReadingAnimation()" class="w-full py-4 rounded-full bg-gradient-to-r from-rose to-roseDeep disabled:from-[#3A2D4A] disabled:to-[#3A2D4A] disabled:text-[#8E7F9F] text-white text-[15.5px] font-bold shadow-lg transition-all">
+            카드 3장을 모두 선택해 주세요
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Free Diagnosis & Blurred Paywall -->
+      <section id="f-step-4" class="hidden flex-1 bg-blush p-4 pb-28 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="goFunnelStep(3)" class="text-[13px] font-semibold text-muted hover:text-ink py-1">&lt; 이전</button>
+          <span class="text-[11.5px] font-bold text-roseDeep bg-white border border-line px-3 py-0.5 rounded-full">78장 정통 타로 리딩</span>
+        </div>
+
+        <div class="text-center">
+          <p id="s4-meta" class="text-[12px] font-medium text-muted"></p>
+          <h2 id="s4-title" class="font-serif text-[23px] font-bold text-ink mt-0.5"></h2>
+        </div>
+
+        <!-- 3 Drawn Cards -->
+        <div id="s4-cards-trio" class="grid grid-cols-3 gap-2.5"></div>
+        <p class="text-center text-[11.5px] text-roseDeep -mt-2">✦ 카드를 터치하면 78장 덱 분류와 상징을 크게 볼 수 있어요</p>
+
+        <!-- 무료 진단 01: Core Energy + Animated Gauge -->
+        <div class="bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <span class="self-start text-[11px] font-bold text-roseDeep bg-blushSoft px-2.5 py-0.5 rounded-full">무료 진단 01 · 핵심 에너지 &amp; 온도</span>
+          <div class="bg-blush border border-line rounded-2xl p-4 text-center">
+            <p id="s4-gauge-label" class="text-[12px] font-semibold text-muted"></p>
+            <p id="s4-gauge-val" class="text-[35px] font-extrabold text-roseDeep leading-tight my-1"></p>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden my-1.5 border border-line">
+              <div id="s4-gauge-bar" class="h-full bg-gradient-to-r from-gold via-rose to-roseDeep rounded-full transition-all duration-1000" style="width: 0%;"></div>
+            </div>
+            <p id="s4-gauge-summary" class="text-[12.5px] font-medium text-ink mt-2"></p>
+          </div>
+          <p id="s4-free1-body" class="text-[13.5px] text-[#453840] leading-relaxed"></p>
+        </div>
+
+        <!-- 무료 진단 02: Immediate Emotional Flow & Synergy -->
+        <div class="bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-2">
+          <span class="self-start text-[11px] font-bold text-goldDeep bg-[#FBF3E8] px-2.5 py-0.5 rounded-full">무료 진단 02 · 카드 시너지 분석</span>
+          <h3 id="s4-free2-title" class="font-serif text-[16px] font-bold text-ink"></h3>
+          <p id="s4-free2-body" class="text-[13.5px] text-[#453840] leading-relaxed"></p>
+        </div>
+
+        <!-- Blurred Preview of Locked Deep Chapters -->
+        <div class="relative bg-white border border-line rounded-[20px] p-5 overflow-hidden shadow-2xs">
+          <div class="flex items-center justify-between text-[12px] font-bold text-roseDeep mb-2.5">
+            <span>🔒 PAGE 02 ~ PAGE 08 심층 리포트</span>
+            <span class="text-[10.5px] bg-blushSoft px-2 py-0.5 rounded-full">잠금 상태</span>
+          </div>
+          <div class="blur-veil space-y-2 text-[13px] text-[#453840] leading-relaxed">
+            <p><strong>숨겨진 본심:</strong> “겉으로 담담해 보이지만 속으로는 누구보다 당신의 반응을 신경 쓰고 있습니다. 먼저 다가갔다가 어색해질까 봐 망설이는 중입니다...”</p>
+            <p><strong>타이밍 캘린더:</strong> 향후 11~18일 차 사이가 가장 자연스럽게 흐름이 열리는 골든타임으로 나타납니다.</p>
+            <p><strong>실전 카톡 초안:</strong> “오늘 문득 예전에 같이 얘기했던 곳 지나가다 생각났어요ㅎㅎ 요즘도 바쁘죠?”</p>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-white via-white/55 to-transparent flex items-end justify-center pb-4">
+            <button type="button" onclick="openPgModal()" class="bg-plum text-white text-[12px] font-bold px-4 py-2 rounded-full shadow-md">
+              🔒 잠긴 심층 리포트 열기
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Premium Report Benefits -->
+        <div class="bg-white border border-rosePale rounded-[20px] p-5 flex flex-col gap-3 shadow-2xs">
+          <p class="font-serif text-[16px] font-bold text-ink">심층 8P 리포트 5가지 혜택</p>
+          <ul class="space-y-1.5 text-[13px] text-[#453840]">
+            <li><span class="text-rose font-bold mr-1.5">✓</span>총 8페이지 분량의 정밀 맞춤 해설 (PAGE 01~08)</li>
+            <li><span class="text-rose font-bold mr-1.5">✓</span>겉으로 드러난 태도 vs 숨겨진 본심 완전 해독</li>
+            <li><span class="text-rose font-bold mr-1.5">✓</span>향후 30일(또는 2027 분기별) 타이밍 캘린더</li>
+            <li><span class="text-rose font-bold mr-1.5">✓</span>원터치 복사 실전 카톡 초안 2종 (신년은 럭키 루틴)</li>
+            <li><span class="text-rose font-bold mr-1.5">✓</span>보관함 영구 저장 및 PDF 저장 / 인쇄 지원</li>
+          </ul>
+        </div>
+
+        <!-- Sticky Bottom Unlock CTA -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-4 bg-gradient-to-t from-blush via-blush/95 to-transparent z-30 no-print">
+          <button type="button" onclick="openPgModal()" class="w-full py-4 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[15px] font-bold shadow-[0_10px_26px_rgba(216,107,133,0.42)] active:scale-[0.98] transition-transform">
+            심층 8P 리포트 전체 열기 · 4,900원
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 6: Full 8-Page Deep Report (PAGE 01 ~ PAGE 08) -->
+      <section id="f-step-6" class="hidden flex-1 bg-blush p-4 pb-12 flex flex-col gap-4">
+        <!-- Action Bar -->
+        <div class="flex items-center justify-between gap-2 no-print">
+          <button type="button" onclick="exitFunnel('home')" class="text-[13px] font-semibold text-muted hover:text-ink py-1">&lt; 홈으로</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="window.print()" class="bg-white border border-line text-ink text-[11.5px] font-bold px-3 py-1.5 rounded-full shadow-2xs">PDF 저장 / 인쇄</button>
+            <span class="bg-blushSoft text-roseDeep text-[11px] font-bold px-2.5 py-1.5 rounded-full">보관함 저장 완료</span>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <p class="text-[11px] font-bold tracking-[0.16em] text-rose uppercase">LOVENOUGH 8P DEEP REPORT</p>
+          <h2 id="s6-title" class="font-serif text-[23px] font-bold text-ink mt-1"></h2>
+          <p id="s6-meta" class="text-[12.5px] text-muted mt-1"></p>
+        </div>
+
+        <!-- Sticky P1 ~ P8 Quick Jump Pills -->
+        <div class="sticky top-2 z-30 bg-white/95 backdrop-blur-md border border-line rounded-full p-1.5 flex gap-1 overflow-x-auto no-scrollbar shadow-xs no-print">
+          <button type="button" onclick="jumpToPage(1)" class="px-3 py-1.5 rounded-full bg-rose text-white text-[11.5px] font-bold whitespace-nowrap">P1</button>
+          <button type="button" onclick="jumpToPage(2)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P2</button>
+          <button type="button" onclick="jumpToPage(3)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P3</button>
+          <button type="button" onclick="jumpToPage(4)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P4</button>
+          <button type="button" onclick="jumpToPage(5)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P5</button>
+          <button type="button" onclick="jumpToPage(6)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P6</button>
+          <button type="button" onclick="jumpToPage(7)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P7</button>
+          <button type="button" onclick="jumpToPage(8)" class="px-3 py-1.5 rounded-full bg-blush text-ink text-[11.5px] font-semibold whitespace-nowrap">P8</button>
+        </div>
+
+        <!-- 8 Structured Pages Container -->
+        <div id="report-pages-box" class="flex flex-col gap-4"></div>
+
+        <!-- Rose-Gold Bridge Card to 10,000-Coin 1:1 Phone Tarot Consultation -->
+        <div class="bg-gradient-to-br from-plum via-[#3C2242] to-[#5E2C49] border border-gold/45 text-white rounded-[22px] p-5 flex flex-col gap-3 shadow-lg no-print">
+          <span class="self-start text-[10.5px] font-bold bg-gold text-plum px-2.5 py-0.5 rounded-full">신규 가입 무료 10,000코인 · 1:1 전화타로 전용</span>
+          <h3 class="font-serif text-[18px] font-bold leading-snug">리포트에서 남은 마지막 궁금증,<br/>타로 마스터와 바로 통화로 확인해 보세요</h3>
+          <p class="text-[12.5px] text-[#EADCE4] leading-relaxed">
+            지금 바로 연결 가능한 러비너프 전속 타로 마스터가 두 분만의 디테일한 속마음과 정확한 연락 타이밍을 1:1 통화로 짚어드립니다.
+          </p>
+          <button type="button" onclick="openPhoneModal()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F3D5B0] to-gold text-plum text-[14px] font-bold shadow-md active:scale-[0.98] transition-transform">
+            10,000코인 무료 1:1 전화타로 연결하기
+          </button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. LOCKED v1.0 PRODUCT & TAROT DATASET
+    // =========================================================
+    const PRODUCTS = [
+      {
+        id: 'mind',
+        coverBase: 'cover1',
+        title: '그 사람의 속마음',
+        subtitle: '오늘 밤, 그 사람도 나를 생각하고 있을까?',
+        s2Heading: '현재 관계와 가장 궁금한 질문을 골라주세요',
+        sitLabel: '현재 두 분의 관계',
+        situations: ['썸 · 짝사랑', '연애 중', '이별 · 재회 고민', '연락 두절'],
+        qLabel: '가장 궁금한 핵심 질문',
+        questions: [
+          '요즘 연락이 뜸해진 진짜 이유가 궁금해요',
+          '그 사람도 나를 좋아하고 있을까요?',
+          '나를 어떤 이미지로 생각하고 있을까요?',
+          '내가 먼저 다가가면 부담스러워할까요?'
+        ],
+        slots: ['1. 겉으로 드러난 태도', '2. 숨겨진 진짜 본심', '3. 다가올 관계 흐름'],
+        gaugeLabel: '당신을 향한 현재 마음 온도',
+        gaugeUnit: '°C',
+        gaugeBase: 76,
+        isNewYear: false
+      },
+      {
+        id: 'reunion',
+        coverBase: 'cover2',
+        title: '오늘의 재회확률',
+        subtitle: '빗소리 너머, 다시 닿을 인연의 확률',
+        s2Heading: '이별 후 현재 상황을 알려주세요',
+        sitLabel: '현재 연락 상태',
+        situations: ['완전 연락 두절', 'SNS만 확인 중', '가끔 안부 연락', '이별 직후'],
+        qLabel: '가장 궁금한 재회 고민',
+        questions: [
+          '그 사람에게 아직 미련이 남아 있을까요?',
+          '먼저 연락이 올 가능성이 있을까요?',
+          '내가 먼저 안부를 물어도 괜찮을까요?',
+          '다시 만나면 예전보다 잘 될 수 있을까요?'
+        ],
+        slots: ['1. 상대의 남은 미련', '2. 재회를 막는 변수', '3. 연락이 닿을 타이밍'],
+        gaugeLabel: '오늘 측정된 재회 확률',
+        gaugeUnit: '%',
+        gaugeBase: 80,
+        isNewYear: false
+      },
+      {
+        id: 'crush',
+        coverBase: 'cover3',
+        title: '지금 나를 좋아하는 사람',
+        subtitle: '노을빛처럼 조용히 다가오는 마음',
+        s2Heading: '현재 연애 상태와 궁금한 점을 골라주세요',
+        sitLabel: '현재 나의 상태',
+        situations: ['솔로 (새 인연 기대)', '신경 쓰이는 사람 있음', '애매한 썸 단계', '오래된 솔로'],
+        qLabel: '가장 알고 싶은 호감 단서',
+        questions: [
+          '이미 알고 지내는 사람 중에 있을까요?',
+          '그 사람이 나에게 반한 포인트는 무엇일까요?',
+          '그 사람의 분위기와 첫인상이 궁금해요',
+          '언제쯤 나에게 먼저 다가올까요?'
+        ],
+        slots: ['1. 나를 바라보는 시선', '2. 그 사람의 특징', '3. 다가올 호감 신호'],
+        gaugeLabel: '나를 향한 호감 시그널 지수',
+        gaugeUnit: '점',
+        gaugeBase: 84,
+        isNewYear: false
+      },
+      {
+        id: 'newyear2027',
+        coverBase: 'cover4',
+        title: '2027 신년 타로 총운',
+        subtitle: '새벽빛 아래 열리는 나의 새해 흐름',
+        s2Heading: '2027년 가장 집중하고 싶은 영역을 골라주세요',
+        sitLabel: '2027 핵심 집중 영역',
+        situations: ['연애 · 인연운', '직장 · 이직운', '금전 · 재물운', '2027 전체 흐름'],
+        qLabel: '가장 궁금한 시기 또는 테마',
+        questions: [
+          '2027년 상반기 가장 먼저 열리는 행운은?',
+          '하반기 큰 전환점이 되는 시기가 언제일까요?',
+          '올해 꼭 잡아야 할 인연과 기회는 무엇일까요?',
+          '2027년에 피해야 할 주의 요소가 궁금해요'
+        ],
+        slots: ['1. 2027 상반기 기운', '2. 핵심 기회와 열쇠', '3. 하반기 큰 전환점'],
+        gaugeLabel: '2027년 종합 행운 지수',
+        gaugeUnit: '점',
+        gaugeBase: 87,
+        isNewYear: true
+      }
+    ];
+
+    // 14-Card Major/Minor Arcana Dataset
+    const TAROT_DECK = [
+      { id: 'lovers', num: 'VI', eng: 'THE LOVERS', kor: '연인', deck: '메이저 아르카나 6', orient: '정방향', kw: '#강한끌림 #진지한선택 #마음의교감', meaning: '서로를 향한 강한 이성적 끌림과 마음의 선택을 뜻합니다. 가벼운 호기심을 넘어 진지하게 관계를 저울질할 때 나타납니다.', bg: ['#F9DCE3', '#FFF6F8'], sym: 'lovers' },
+      { id: 'star', num: 'XVII', eng: 'THE STAR', kor: '별', deck: '메이저 아르카나 17', orient: '정방향', kw: '#순수한호감 #기대감 #빛나는매력', meaning: '밤하늘의 희망과 순수한 호감, 긍정적인 기대를 상징합니다. 멀리서도 당신을 매력적인 사람으로 바라보며 좋은 흐름을 기다립니다.', bg: ['#23214E', '#6B3D6B'], dark: true, sym: 'star' },
+      { id: 'two_cups', num: 'II', eng: 'TWO OF CUPS', kor: '컵 2', deck: '마이너 아르카나 · 컵 2', orient: '정방향', kw: '#쌍방향호감 #정서적조화 #편안한대화', meaning: '서로를 향한 호감의 교감과 정서적 조화를 의미합니다. 함께 있을 때 편안함을 느끼며 대화 코드가 잘 통하는 대표적인 호감 카드입니다.', bg: ['#E4EEF9', '#FCEAF0'], sym: 'cups' },
+      { id: 'moon', num: 'XVIII', eng: 'THE MOON', kor: '달', deck: '메이저 아르카나 18', orient: '정방향', kw: '#말못한속마음 #눈치싸움 #밤의고민', meaning: '말하지 않은 속마음과 은근한 오해, 밤의 불안을 상징합니다. 확신이 부족해 눈치를 보며 거리를 재는 구간을 비춥니다.', bg: ['#1F1E42', '#5A355C'], dark: true, sym: 'moon' },
+      { id: 'sun', num: 'XIX', eng: 'THE SUN', kor: '태양', deck: '메이저 아르카나 19', orient: '정방향', kw: '#명확한호감 #오해해소 #밝은결실', meaning: '숨김없는 밝은 에너지, 명확한 호감, 긍정적인 결실을 뜻합니다. 오해가 풀리고 환하게 흐름이 트이는 최고의 길조입니다.', bg: ['#FCE6B2', '#FDE4EC'], sym: 'sun' },
+      { id: 'ace_cups', num: 'I', eng: 'ACE OF CUPS', kor: '컵 에이스', deck: '마이너 아르카나 · 컵 에이스', orient: '정방향', kw: '#설렘의시작 #넘치는감정 #열린마음', meaning: '새롭게 피어오르는 감정과 설렘의 시작을 의미합니다. 마음속에 순수한 호감의 씨앗이 이미 자리 잡아 자라나고 있습니다.', bg: ['#E1F2FC', '#FCE9F2'], sym: 'cups' },
+      { id: 'wheel', num: 'X', eng: 'WHEEL OF FORTUNE', kor: '운명의 수레바퀴', deck: '메이저 아르카나 10', orient: '정방향', kw: '#흐름의전환 #우연한계기 #골든타임', meaning: '예상치 못한 계기로 흐름이 바뀌는 전환점을 상징합니다. 정체되어 있던 관계나 운세가 작은 행동을 기점으로 빠르게 움직입니다.', bg: ['#EBE2F7', '#FCE6EF'], sym: 'wheel' },
+      { id: 'empress', num: 'III', eng: 'THE EMPRESS', kor: '여황제', deck: '메이저 아르카나 3', orient: '정방향', kw: '#풍부한매력 #따뜻한애정 #호감상승', meaning: '풍부한 매력과 따뜻한 애정, 깊은 호감도를 상징합니다. 함께 있을 때 기분 좋은 여운과 편안함을 주는 존재로 각인되어 있습니다.', bg: ['#FCE6D0', '#FADDE8'], sym: 'crown' },
+      { id: 'temperance', num: 'XIV', eng: 'TEMPERANCE', kor: '절제', deck: '메이저 아르카나 14', orient: '정방향', kw: '#균형회복 #천천히스며듦 #조화', meaning: '서두르지 않고 서로의 페이스를 맞추며 자연스럽게 스며드는 조화를 뜻합니다. 억지보다 편안한 호흡이 인연을 오래 이어줍니다.', bg: ['#E3F0F4', '#FCE9EE'], sym: 'rainbow' },
+      { id: 'knight_cups', num: 'KN', eng: 'KNIGHT OF CUPS', kor: '컵 기사', deck: '마이너 아르카나 · 컵 기사', orient: '정방향', kw: '#다정한접근 #로맨틱 #타이밍조율', meaning: '호감의 성배를 들고 다가가려는 로맨틱한 감정을 뜻합니다. 마음은 부드럽고 호의적이나, 타이밍과 명분을 재느라 발걸음을 늦춘 상태입니다.', bg: ['#F9E2E9', '#FFF6EB'], sym: 'cups' },
+      { id: 'six_cups', num: 'VI', eng: 'SIX OF CUPS', kor: '컵 6', deck: '마이너 아르카나 · 컵 6', orient: '정방향', kw: '#따뜻한추억 #그리움 #익숙한설렘', meaning: '함께했던 따뜻한 기억과 그리움, 다시 떠오르는 다정한 감정을 상징합니다. 문득 생각나는 여운이 깊게 남아 있습니다.', bg: ['#FCEAD4', '#FBE2EA'], sym: 'cups' },
+      { id: 'hermit', num: 'IX', eng: 'THE HERMIT', kor: '은둔자', deck: '메이저 아르카나 9', orient: '정방향', kw: '#혼자만의생각 #신중한거리 #내면정리', meaning: '감정이 식어서가 아니라 스스로 마음을 정리하고 확신을 찾기 위해 잠시 한 발 물러나 생각에 잠긴 상태를 의미합니다.', bg: ['#2A2447', '#4D3B60'], dark: true, sym: 'lantern' },
+      { id: 'world', num: 'XXI', eng: 'THE WORLD', kor: '세계', deck: '메이저 아르카나 21', orient: '정방향', kw: '#완성 #새로운챕터 #만족스러운결실', meaning: '하나의 주기가 아름답게 마무리되고 더 넓은 새로운 챕터로 나아가는 완성과 성취의 에너지를 뜻합니다.', bg: ['#E2EEF8', '#FBE6EE'], sym: 'wheel' },
+      { id: 'queen_wands', num: 'QN', eng: 'QUEEN OF WANDS', kor: '완드 여왕', deck: '마이너 아르카나 · 완드 여왕', orient: '정방향', kw: '#당당한매력 #따뜻한카리스마 #시선집중', meaning: '주변의 시선을 자연스럽게 끌어당기는 따뜻하고 당당한 매력을 상징합니다. 자신감 있는 태도가 좋은 흐름을 앞당깁니다.', bg: ['#FCE4C8', '#FADFE8'], sym: 'wand' }
+    ];
+
+    // Tarot & Fortune Counselors ONLY
+    const COUNSELORS = [
+      { name: '셀레네 마스터', emoji: '🌙', online: true, status: '상담 가능', rating: '4.9', reviews: '1,842', tags: ['속마음타로', '연애타로'], bio: '말하지 않은 상대의 속마음과 답장 텀의 진짜 이유를 섬세하게 읽어드립니다.' },
+      { name: '로즈마리 마스터', emoji: '🌹', online: true, status: '상담 가능', rating: '4.9', reviews: '1,420', tags: ['재회타로', '연락운'], bio: '이별 후 남은 미련과 다시 연락이 닿는 골든타임을 명쾌하게 짚어드립니다.' },
+      { name: '시우 타로 마스터', emoji: '🕯️', online: false, status: '상담 중', rating: '4.9', reviews: '1,195', tags: ['속마음타로', '현실타로'], bio: '상대방의 행동 심리와 현실적인 관계 진전 타이밍을 차분하게 해독합니다.' },
+      { name: '아린 타로 마스터', emoji: '✨', online: true, status: '상담 가능', rating: '4.8', reviews: '964', tags: ['신년타로', '종합운세'], bio: '2027년 월별 흐름과 연애·커리어의 중요한 전환점을 타로로 리딩합니다.' }
+    ];
+
+    // =========================================================
+    // 2. STATE & STORAGE
+    // =========================================================
+    const state = {
+      activeTab: 'home',
+      localPreviewImgs: {},
+      archive: [],
+      product: PRODUCTS[0],
+      userName: '서연',
+      gender: '여성',
+      birth: '1997-05-14',
+      situation: '',
+      question: '',
+      pickedGrid: [],
+      drawnCards: [TAROT_DECK[0], TAROT_DECK[1], TAROT_DECK[2]],
+      gaugeScore: 78,
+      dailyDrawn: false
+    };
+
+    function loadStorage() {
+      try {
+        const arch = localStorage.getItem('lovenough_git_archive_v1');
+        if (arch) state.archive = JSON.parse(arch);
+      } catch (e) {}
+    }
+
+    function saveArchive() {
+      try {
+        localStorage.setItem('lovenough_git_archive_v1', JSON.stringify(state.archive.slice(0, 20)));
+      } catch (e) {}
+      updateArchiveBadge();
+    }
+
+    function updateArchiveBadge() {
+      const b = document.getElementById('archive-badge');
+      if (state.archive.length > 0) {
+        b.textContent = state.archive.length;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 3. GIT-READY IMAGE LOADER WITH MULTI-PATH FALLBACK + BUILT-IN SVG
+    // =========================================================
+    function getFallbackSceneSVG(id) {
+      if (id === 'mind') {
+        return `<svg viewBox="0 0 360 640" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22254C"/><stop offset="45%" stop-color="#5B4D82"/><stop offset="72%" stop-color="#C98AA6"/><stop offset="100%" stop-color="#3C2D49"/></linearGradient>
+            <linearGradient id="mLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E6A9B4"/><stop offset="50%" stop-color="#7B6B9B"/><stop offset="100%" stop-color="#392B48"/></linearGradient>
+          </defs>
+          <rect width="360" height="640" fill="url(#mSky)"/>
+          <g fill="#FFF7FA"><circle cx="52" cy="86" r="1.6" class="anim-twinkle"/><circle cx="242" cy="72" r="1.8" class="anim-twinkle"/><circle cx="312" cy="118" r="1.4" class="anim-twinkle-slow"/><circle cx="176" cy="128" r="1.3" class="anim-twinkle"/></g>
+          <path d="M0 365 Q85 330 175 352 T360 342 L360 392 L0 392 Z" fill="#463B63" opacity="0.88"/>
+          <rect x="0" y="388" width="360" height="125" fill="url(#mLake)"/>
+          <rect x="0" y="478" width="360" height="162" fill="#5D4347"/>
+          <rect x="0" y="425" width="360" height="10" fill="#6F514F"/>
+          <path d="M110 538 Q168 505 224 538 L215 568 Q166 578 112 562 Z" fill="#D98B9B"/>
+          <path d="M126 436 Q168 424 206 440 L214 520 Q168 528 118 518 Z" fill="#F5EDE4"/>
+          <path d="M138 378 C134 338 198 338 196 378 C196 415 204 446 188 468 C172 478 148 474 138 456 C130 436 138 408 138 378 Z" fill="#32232B"/>
+          <circle cx="32" cy="396" r="11" fill="#F29EB0"/><circle cx="324" cy="412" r="11" fill="#F29EB0"/><circle cx="44" cy="575" r="12" fill="#E8849A"/>
+        </svg>`;
+      }
+      if (id === 'reunion') {
+        return `<svg viewBox="0 0 360 640" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E2847"/><stop offset="55%" stop-color="#3B476B"/><stop offset="100%" stop-color="#28233A"/></linearGradient></defs>
+          <rect width="360" height="640" fill="url(#rSky)"/>
+          <g opacity="0.55"><circle cx="245" cy="340" r="12" fill="#FAD48B"/><circle cx="288" cy="356" r="15" fill="#F39EB0"/><circle cx="195" cy="368" r="10" fill="#FAD48B"/></g>
+          <g stroke="#CFE2FF" stroke-opacity="0.55" stroke-width="1.3"><line x1="150" y1="70" x2="146" y2="115" class="anim-rain"/><line x1="215" y1="40" x2="211" y2="95" class="anim-rain" style="animation-delay:0.6s"/><line x1="280" y1="90" x2="276" y2="140" class="anim-rain" style="animation-delay:1.2s"/></g>
+          <rect x="0" y="0" width="96" height="640" fill="#3D2B30"/>
+          <rect x="96" y="0" width="264" height="445" fill="none" stroke="#5B3F3B" stroke-width="14"/>
+          <rect x="0" y="445" width="360" height="195" fill="#4D3535"/>
+          <path d="M22 396 L64 396 L74 434 L12 434 Z" fill="#FFE2A8"/>
+          <path d="M58 585 C62 468 112 432 162 442 C202 450 222 508 216 585 Z" fill="#E6D5CE"/>
+          <circle cx="152" cy="396" r="34" fill="#FCE5DD"/>
+          <path d="M116 392 C114 348 184 344 188 386 C180 374 162 374 152 392 C144 416 126 446 100 456 C108 426 116 410 116 392 Z" fill="#33232A"/>
+          <circle cx="286" cy="406" r="11" fill="#F29EB0"/><circle cx="306" cy="408" r="10" fill="#E67E95"/>
+        </svg>`;
+      }
+      if (id === 'crush') {
+        return `<svg viewBox="0 0 360 640" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6A5B8E"/><stop offset="40%" stop-color="#C9889B"/><stop offset="70%" stop-color="#F6B898"/><stop offset="100%" stop-color="#4A333E"/></linearGradient></defs>
+          <rect width="360" height="640" fill="url(#cSky)"/>
+          <circle cx="242" cy="348" r="44" fill="#FFF0C4" opacity="0.65"/>
+          <path d="M0 376 Q105 344 210 366 T360 356 L360 448 L0 448 Z" fill="#6D505F" opacity="0.82"/>
+          <g fill="#F9B5C4"><ellipse cx="110" cy="210" rx="5" ry="2.6" class="anim-petal"/><ellipse cx="265" cy="190" rx="5.5" ry="2.8" class="anim-petal" style="animation-delay:2.2s"/></g>
+          <rect x="0" y="458" width="360" height="182" fill="#6A4C47"/>
+          <path d="M126 485 Q176 475 210 492 L232 576 Q170 592 106 568 Z" fill="#E8A2AE"/>
+          <path d="M142 396 Q178 386 204 404 L208 486 Q172 492 136 482 Z" fill="#FBF4EC"/>
+          <circle cx="178" cy="356" r="24" fill="#FCE5DD"/>
+          <path d="M150 354 C150 322 198 322 198 352 C192 342 180 344 174 364 C168 386 156 414 134 422 C142 396 150 374 150 354 Z" fill="#3B292F"/>
+          <circle cx="36" cy="368" r="12" fill="#F29EB0"/><circle cx="322" cy="402" r="12" fill="#F29EB0"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 360 640" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#111636"/><stop offset="48%" stop-color="#2F3061"/><stop offset="76%" stop-color="#C88B98"/><stop offset="100%" stop-color="#221F33"/></linearGradient></defs>
+        <rect width="360" height="640" fill="url(#nSky)"/>
+        <path d="M-10 175 Q95 110 190 172 T370 140 L370 220 Q230 185 115 232 T-10 205 Z" fill="#9EE7D2" opacity="0.22" class="anim-aurora"/>
+        <path d="M104 102 A24 24 0 1 0 132 138 A18 18 0 1 1 104 102 Z" fill="#FBE8C2"/>
+        <path d="M0 398 Q92 356 188 386 T360 368 L360 462 L0 462 Z" fill="#3B3A5C" opacity="0.88"/>
+        <path d="M0 448 Q180 418 360 454 L360 640 L0 640 Z" fill="#504A5E"/>
+        <path d="M140 428 Q176 418 206 432 L218 556 Q174 566 128 554 Z" fill="#F3ECE6"/>
+        <path d="M150 408 Q174 402 196 414 L188 456 Q172 448 152 452 Z" fill="#E89CB0"/>
+        <path d="M150 374 C148 340 198 340 196 376 C196 404 198 424 184 434 C170 438 156 434 150 422 Z" fill="#32232B"/>
+        <circle cx="88" cy="442" r="9" fill="#F29EB0"/><circle cx="262" cy="440" r="10" fill="#E8849A"/>
+      </svg>`;
+    }
+
+    // Progressive Git image fallback:
+    // 1. ./coverX.png -> 2. ./images/coverX.png -> 3. ./coverX.jpg -> 4. ./images/coverX.jpg -> 5. Hide <img> to reveal built-in SVG
+    function handleCoverError(imgEl) {
+      const base = imgEl.getAttribute('data-base');
+      const step = parseInt(imgEl.getAttribute('data-step') || '0', 10);
+      const candidates = [
+        `./images/${base}.png`,
+        `./${base}.jpg`,
+        `./images/${base}.jpg`
+      ];
+      if (step < candidates.length) {
+        imgEl.setAttribute('data-step', String(step + 1));
+        imgEl.src = candidates[step];
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
+
+    function renderProductMediaHTML(product) {
+      const localSrc = state.localPreviewImgs[product.id];
+      const primarySrc = localSrc || `./${product.coverBase}.png`;
+      return `
+        <div class="relative w-full h-full overflow-hidden">
+          <div class="absolute inset-0 w-full h-full">${getFallbackSceneSVG(product.id)}</div>
+          <img
+            src="${primarySrc}"
+            alt="${product.title}"
+            data-base="${product.coverBase}"
+            data-step="0"
+            onerror="handleCoverError(this)"
+            class="relative z-[1] w-full h-full object-cover"
+          />
+        </div>
+      `;
+    }
+
+    // Tarot Card Back & Face SVG Renderers
+    function renderCardBackHTML() {
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-[#2E213C] to-[#1A1226] rounded-[11px] p-1.5 border border-gold/80 shadow-md flex">
+          <div class="w-full h-full border border-gold/45 rounded-[7px] flex items-center justify-center">
+            <svg viewBox="0 0 70 105" class="w-full h-full">
+              <rect x="6" y="6" width="58" height="93" rx="3" fill="none" stroke="#E8C99B" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.65"/>
+              <circle cx="35" cy="52" r="16" fill="none" stroke="#E8C99B" stroke-width="1.1"/>
+              <path d="M35 20 L35 32 M35 72 L35 84 M14 52 L22 52 M48 52 L56 52" stroke="#E8C99B" stroke-width="1" stroke-linecap="round"/>
+              <path d="M32 44 A8 8 0 1 0 39 58 A6.5 6.5 0 1 1 32 44 Z" fill="#F7E3C6"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTarotCardSVG(card) {
+      const st = card.dark ? '#F5DEC8' : '#8A5C46';
+      const ac = '#D86B85';
+      let motif = '';
+      if (card.sym === 'lovers') {
+        motif = `<circle cx="70" cy="46" r="14" fill="#FDE68A" opacity="0.55"/><path d="M70 96 C70 80 44 76 44 98 C44 118 70 136 70 136 C70 136 96 118 96 98 C96 76 70 80 70 96 Z" fill="${ac}" opacity="0.22" stroke="${ac}" stroke-width="1.5"/><circle cx="54" cy="100" r="13" fill="none" stroke="${st}" stroke-width="1.2"/><circle cx="86" cy="100" r="13" fill="none" stroke="${st}" stroke-width="1.2"/>`;
+      } else if (card.sym === 'cups') {
+        motif = `<path d="M48 64 L92 64 L85 100 Q70 112 55 100 Z" fill="#F5DEC8" fill-opacity="0.45" stroke="${st}" stroke-width="1.5"/><line x1="70" y1="106" x2="70" y2="136" stroke="${st}" stroke-width="1.7"/><ellipse cx="70" cy="138" rx="18" ry="4" fill="none" stroke="${st}" stroke-width="1.4"/>`;
+      } else if (card.sym === 'star') {
+        motif = `<path d="M70 44 L76 76 L108 82 L76 88 L70 120 L64 88 L32 82 L64 76 Z" fill="#FDE68A" opacity="0.92"/><circle cx="42" cy="52" r="2" fill="#FFF"/><circle cx="98" cy="52" r="2" fill="#FFF"/>`;
+      } else if (card.sym === 'moon') {
+        motif = `<circle cx="70" cy="84" r="26" fill="#FDE68A" opacity="0.16"/><path d="M66 56 A25 25 0 1 0 92 104 A19 19 0 1 1 66 56 Z" fill="#FDE68A"/>`;
+      } else if (card.sym === 'sun') {
+        motif = `<circle cx="70" cy="88" r="21" fill="#FDE047" opacity="0.85" stroke="${st}" stroke-width="1.3"/><g stroke="${st}" stroke-width="1.2" stroke-linecap="round"><line x1="70" y1="50" x2="70" y2="60"/><line x1="70" y1="116" x2="70" y2="126"/><line x1="32" y1="88" x2="42" y2="88"/><line x1="98" y1="88" x2="108" y2="88"/></g>`;
+      } else if (card.sym === 'wheel') {
+        motif = `<circle cx="70" cy="90" r="30" fill="none" stroke="${st}" stroke-width="1.8"/><circle cx="70" cy="90" r="17" fill="none" stroke="${ac}" stroke-width="1.3"/><line x1="70" y1="60" x2="70" y2="120" stroke="${st}" stroke-width="1.1"/><line x1="40" y1="90" x2="100" y2="90" stroke="${st}" stroke-width="1.1"/>`;
+      } else if (card.sym === 'crown') {
+        motif = `<path d="M40 104 L46 68 L62 86 L70 58 L78 86 L94 68 L100 104 Z" fill="#FDE68A" fill-opacity="0.65" stroke="${st}" stroke-width="1.5"/>`;
+      } else if (card.sym === 'lantern') {
+        motif = `<rect x="54" y="64" width="32" height="48" rx="8" fill="#FDE68A" fill-opacity="0.28" stroke="#F5DEC8" stroke-width="1.5"/><circle cx="70" cy="88" r="8" fill="#FDE68A" opacity="0.9"/>`;
+      } else if (card.sym === 'wand') {
+        motif = `<rect x="66" y="48" width="8" height="90" rx="4" fill="${st}"/><path d="M70 32 Q78 44 70 52 Q62 44 70 32 Z" fill="${ac}"/>`;
+      } else {
+        motif = `<path d="M36 112 A34 34 0 0 1 104 112" fill="none" stroke="${ac}" stroke-width="2.2" opacity="0.65"/><path d="M44 112 A26 26 0 0 1 96 112" fill="none" stroke="${st}" stroke-width="1.6" opacity="0.75"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 140 210" class="w-full h-full block">
+          <defs><linearGradient id="tc_${card.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${card.bg[0]}"/><stop offset="100%" stop-color="${card.bg[1]}"/></linearGradient></defs>
+          <rect width="140" height="210" rx="8" fill="#FCF6EE"/>
+          <rect x="4" y="4" width="132" height="202" rx="6" fill="none" stroke="#E8C99B" stroke-width="1.4"/>
+          <rect x="9" y="9" width="122" height="156" rx="4" fill="url(#tc_${card.id})" stroke="#E8C99B" stroke-width="0.9"/>
+          <text x="70" y="24" text-anchor="middle" fill="${st}" font-size="9" font-weight="700" letter-spacing="1.2">${card.num}</text>
+          ${motif}
+          <rect x="11" y="171" width="118" height="29" rx="4" fill="#F7EFE6" stroke="#DFC0AA" stroke-width="0.9"/>
+          <text x="70" y="183" text-anchor="middle" fill="#462F24" font-size="7.6" font-weight="800">${card.eng}</text>
+          <text x="70" y="195" text-anchor="middle" fill="#8A5C46" font-size="8.5" font-weight="700">${card.kor}</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 4. UTILITIES, NAVIGATION, HOME, DRAWER, TABS
+    // =========================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '클립보드에 복사되었습니다!');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 직접 선택해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'counsel', 'daily', 'archive'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('hidden', k !== tab);
+        const nav = document.getElementById('nav-' + k);
+        nav.classList.toggle('text-rose', k === tab);
+        nav.classList.toggle('text-muted', k !== tab);
+      });
+      if (tab === 'archive') renderArchive();
+      window.scrollTo(0, 0);
+    }
+
+    function renderHomeGrid() {
+      document.getElementById('home-poster-grid').innerHTML = PRODUCTS.map(p => `
+        <div onclick="openProductCover('${p.id}')" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-plum cursor-pointer shadow-[0_8px_22px_rgba(35,25,45,0.12)] active:scale-[0.98] transition-transform">
+          ${renderProductMediaHTML(p)}
+          <div class="absolute inset-0 z-[2] bg-gradient-to-t from-plum/85 via-plum/10 to-transparent flex items-end p-3.5">
+            <span class="font-serif text-[16px] font-bold text-white leading-snug drop-shadow">${p.title}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Search Modal
+    function openSearchModal() {
+      document.getElementById('search-input').value = '';
+      renderSearchResults();
+      openModal('search-modal');
+      setTimeout(() => document.getElementById('search-input').focus(), 80);
+    }
+
+    function renderSearchResults() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const matched = PRODUCTS.filter(p => !q || p.title.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q));
+      const box = document.getElementById('search-results');
+      if (matched.length === 0) {
+        box.innerHTML = `<p class="text-center py-6 text-[13px] text-muted">일치하는 타로 상품이 없습니다.</p>`;
+        return;
+      }
+      box.innerHTML = matched.map(p => `
+        <button type="button" onclick="closeModal('search-modal'); openProductCover('${p.id}');" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-blush text-left transition-colors">
+          <div class="w-11 h-14 rounded-lg overflow-hidden bg-plum shrink-0">${renderProductMediaHTML(p)}</div>
+          <div class="min-w-0">
+            <p class="font-serif text-[14.5px] font-bold text-ink">${p.title}</p>
+            <p class="text-[12px] text-muted truncate mt-0.5">${p.subtitle}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // Hamburger Drawer (Direct Ad URLs + Local Image Preview)
+    function openMenuDrawer() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById('drawer-ad-links').innerHTML = PRODUCTS.map(p => {
+        const adUrl = `${baseUrl}?product=${p.id}`;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-blush border border-line rounded-xl px-3 py-2">
+            <div class="min-w-0">
+              <p class="text-[12px] font-bold text-ink truncate">${p.title}</p>
+              <p class="text-[10.5px] text-muted truncate">?product=${p.id}</p>
+            </div>
+            <button type="button" onclick="copyToClipboard('${adUrl}', '${p.title} 직행 링크가 복사되었습니다!')" class="shrink-0 bg-white border border-rosePale text-roseDeep text-[11px] font-bold px-2.5 py-1 rounded-full">복사</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('drawer-upload-list').innerHTML = PRODUCTS.map(p => {
+        const hasLocal = !!state.localPreviewImgs[p.id];
+        return `
+          <div class="flex items-center justify-between gap-2 bg-blush border border-line rounded-xl p-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-12 rounded-lg overflow-hidden bg-plum shrink-0">${renderProductMediaHTML(p)}</div>
+              <div class="min-w-0">
+                <p class="text-[12px] font-bold text-ink truncate">${p.title}</p>
+                <p class="text-[10.5px] ${hasLocal ? 'text-roseDeep font-bold' : 'text-muted'}">${hasLocal ? '로컬 미리보기 적용' : `./${p.coverBase}.png`}</p>
+              </div>
+            </div>
+            <label class="shrink-0 bg-white border border-rosePale text-roseDeep text-[11px] font-bold px-2.5 py-1.5 rounded-full cursor-pointer">
+              파일 선택
+              <input type="file" accept="image/*" class="hidden" onchange="handleLocalPreviewUpload(event, '${p.id}')" />
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      openModal('menu-drawer');
+    }
+
+    function handleLocalPreviewUpload(event, prodId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.localPreviewImgs[prodId] = e.target.result;
+        renderHomeGrid();
+        openMenuDrawer();
+        showToast('로컬 미리보기 이미지가 적용되었습니다!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLocalPreviewImages() {
+      state.localPreviewImgs = {};
+      renderHomeGrid();
+      openMenuDrawer();
+      showToast('기본 Git 경로(./cover1~4.png)로 초기화되었습니다.');
+    }
+
+    // Tab 2: Counselors
+    function renderCounselors() {
+      document.getElementById('counselor-list').innerHTML = COUNSELORS.map(c => `
+        <div class="bg-white border border-line rounded-[20px] p-4 flex flex-col gap-3 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="relative w-12 h-12 rounded-2xl bg-blush border border-line flex items-center justify-center text-2xl shrink-0">
+              ${c.emoji}
+              <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${c.online ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <strong class="text-[15px] font-bold text-ink">${c.name}</strong>
+                <span class="text-[11px] font-bold ${c.online ? 'text-emerald-600' : 'text-amber-600'}">${c.status}</span>
+                <span class="text-[11.5px] font-semibold text-goldDeep ml-auto">★ ${c.rating} (${c.reviews})</span>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-1">
+                ${c.tags.map(t => `<span class="text-[10.5px] font-semibold text-roseDeep bg-blushSoft px-2 py-0.5 rounded-full">#${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <p class="text-[12.5px] text-muted leading-snug">${c.bio}</p>
+          <button type="button" onclick="openPhoneModal('${c.name}')" class="w-full py-2.5 rounded-full bg-rose text-white text-[13px] font-bold active:scale-[0.98] transition-transform">
+            10,000코인 무료 전화타로 연결
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openPhoneModal(selectedName) {
+      const list = selectedName ? COUNSELORS.filter(c => c.name === selectedName) : COUNSELORS;
+      document.getElementById('phone-modal-body').innerHTML = list.map(c => `
+        <div class="bg-blush border border-line rounded-2xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${c.emoji}</span>
+              <div>
+                <p class="text-[14.5px] font-bold text-ink">${c.name}</p>
+                <p class="text-[11.5px] text-roseDeep font-semibold">${c.tags.map(t => '#' + t).join(' ')}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold ${c.online ? 'text-emerald-600' : 'text-amber-600'}">${c.status}</span>
+          </div>
+          <p class="text-[12px] text-muted">${c.bio}</p>
+          <button type="button" onclick="closeModal('phone-modal'); showToast('${c.name}님과 무료 10,000코인 1:1 전화타로 연결을 시작합니다!');" class="w-full py-3 rounded-full bg-gradient-to-r from-rose to-roseDeep text-white text-[13px] font-bold">
+            무료 10,000코인으로 지금 통화 연결
+          </button>
+        </div>
+      `).join('');
+      openModal('phone-modal');
+    }
+
+    // Tab 3: Daily Tarot
+    function flipDailyCard() {
+      if (state.dailyDrawn) return;
+      state.dailyDrawn = true;
+      const c = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
+      const colors = ['로즈핑크', '샴페인골드', '아이보리', '피치로즈'];
+      document.getElementById('daily-front-face').innerHTML = renderTarotCardSVG(c);
+      document.getElementById('daily-flip-scene').classList.add('flipped');
+      document.getElementById('daily-prompt').classList.add('hidden');
+      document.getElementById('daily-card-title').textContent = `${c.kor} (${c.eng})`;
+      document.getElementById('daily-card-desc').textContent = c.meaning;
+      document.getElementById('daily-love-score').textContent = (85 + Math.floor(Math.random() * 13)) + '%';
+      document.getElementById('daily-wealth-score').textContent = (80 + Math.floor(Math.random() * 16)) + '%';
+      document.getElementById('daily-color').textContent = colors[Math.floor(Math.random() * colors.length)];
+      document.getElementById('daily-result').classList.remove('hidden');
+    }
+
+    // Tab 4: Archive
+    function renderArchive() {
+      const box = document.getElementById('archive-list');
+      if (state.archive.length === 0) {
+        box.innerHTML = `
+          <div class="bg-white border border-line rounded-[20px] p-8 text-center flex flex-col items-center gap-2.5">
+            <p class="font-serif text-[16px] font-bold text-ink">아직 보관된 리포트가 없어요</p>
+            <p class="text-[12.5px] text-muted">8페이지 심층 타로 리포트를 열람하면 이곳에 영구 보관됩니다.</p>
+            <button type="button" onclick="switchTab('home')" class="mt-2 px-5 py-2.5 rounded-full bg-rose text-white text-[13px] font-bold">홈에서 타로 보기</button>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = state.archive.map((rep, idx) => `
+        <div onclick="reopenArchive(${idx})" class="bg-white border border-line hover:border-rose rounded-[18px] p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors">
+          <div>
+            <span class="text-[10.5px] font-bold text-roseDeep bg-blushSoft px-2 py-0.5 rounded-full">${rep.date}</span>
+            <p class="font-serif text-[15.5px] font-bold text-ink mt-1">${rep.productTitle}</p>
+            <p class="text-[12px] text-muted mt-0.5">${rep.userName}님 · ${rep.cardNames.join(' · ')}</p>
+          </div>
+          <span class="text-[12.5px] font-bold text-roseDeep shrink-0">다시 보기 ›</span>
+        </div>
+      `).join('');
+    }
+
+    function reopenArchive(idx) {
+      const rep = state.archive[idx];
+      state.product = PRODUCTS.find(p => p.id === rep.productId) || PRODUCTS[0];
+      state.userName = rep.userName;
+      state.situation = rep.situation;
+      state.question = rep.question;
+      state.drawnCards = rep.cardIds.map(id => TAROT_DECK.find(c => c.id === id) || TAROT_DECK[0]);
+      state.gaugeScore = rep.gaugeScore || 84;
+
+      document.getElementById('platform-shell').classList.add('hidden');
+      document.getElementById('funnel-shell').classList.remove('hidden');
+      renderStep6Report();
+      goFunnelStep(6);
+    }
+
+    // =========================================================
+    // 5. UNIFIED 6-STEP FUNNEL ENGINE
+    // =========================================================
+    function openProductCover(prodId) {
+      state.product = PRODUCTS.find(p => p.id === prodId) || PRODUCTS[0];
+      state.situation = state.product.situations[0];
+      state.question = state.product.questions[0];
+
+      document.getElementById('platform-shell').classList.add('hidden');
+      document.getElementById('funnel-shell').classList.remove('hidden');
+
+      // Step 0 Cover
+      document.getElementById('cover-media-layer').innerHTML = renderProductMediaHTML(state.product);
+      document.getElementById('cover-title').textContent = state.product.title;
+      document.getElementById('cover-subtitle').textContent = state.product.subtitle;
+
+      // Step 2 Dynamic Context Cards & Questions
+      document.getElementById('s2-heading').textContent = state.product.s2Heading;
+      document.getElementById('s2-sit-label').textContent = state.product.sitLabel;
+      document.getElementById('s2-sit-cards').innerHTML = state.product.situations.map((s, idx) => `
+        <button type="button" onclick="selectSituation(this, '${s}')" class="sit-btn py-3 px-3 rounded-xl text-[13px] text-center transition-all ${idx === 0 ? 'border-2 border-rose bg-blushSoft text-roseDeep font-bold' : 'border border-line bg-white text-ink font-medium'}">${s}</button>
+      `).join('');
+      document.getElementById('s2-q-label').textContent = state.product.qLabel;
+      document.getElementById('s2-q-select').innerHTML = state.product.questions.map(q => `<option value="${q}">${q}</option>`).join('');
+
+      goFunnelStep(0);
+    }
+
+    function exitFunnel(tab) {
+      document.getElementById('funnel-shell').classList.add('hidden');
+      document.getElementById('platform-shell').classList.remove('hidden');
+      switchTab(tab || 'home');
+    }
+
+    function goFunnelStep(num) {
+      [0, 1, 2, 3, 4, 6].forEach(n => {
+        document.getElementById('f-step-' + n).classList.toggle('hidden', n !== num);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function setGender(g) {
+      state.gender = g;
+      document.getElementById('gen-f').className = g === '여성'
+        ? 'py-3 rounded-xl border-2 border-rose bg-blushSoft text-roseDeep text-[14px] font-bold'
+        : 'py-3 rounded-xl border border-line bg-white text-muted text-[14px] font-medium';
+      document.getElementById('gen-m').className = g === '남성'
+        ? 'py-3 rounded-xl border-2 border-rose bg-blushSoft text-roseDeep text-[14px] font-bold'
+        : 'py-3 rounded-xl border border-line bg-white text-muted text-[14px] font-medium';
+    }
+
+    function submitStep1() {
+      const uName = document.getElementById('inp-user-name').value.trim();
+      state.userName = uName || '서연';
+      state.birth = document.getElementById('inp-birth').value;
+      goFunnelStep(2);
+    }
+
+    function selectSituation(btn, val) {
+      state.situation = val;
+      document.querySelectorAll('.sit-btn').forEach(b => {
+        b.className = 'sit-btn py-3 px-3 rounded-xl text-[13px] text-center transition-all border border-line bg-white text-ink font-medium';
+      });
+      btn.className = 'sit-btn py-3 px-3 rounded-xl text-[13px] text-center transition-all border-2 border-rose bg-blushSoft text-roseDeep font-bold';
+    }
+
+    // Step 3: 3x2 Card Picker
+    function openStep3() {
+      state.question = document.getElementById('s2-q-select').value;
+      state.pickedGrid = [];
+      renderCardGrid();
+      goFunnelStep(3);
+    }
+
+    function renderCardGrid() {
+      document.getElementById('card-grid-6').innerHTML = [0, 1, 2, 3, 4, 5].map(idx => {
+        const order = state.pickedGrid.indexOf(idx);
+        const isSel = order !== -1;
+        return `
+          <div onclick="toggleCardPick(${idx})" class="pick-card relative aspect-[2/3] rounded-[11px] cursor-pointer ${isSel ? 'selected' : ''}">
+            ${renderCardBackHTML()}
+            ${isSel ? `<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose text-white text-[12px] font-bold flex items-center justify-center shadow-md border-2 border-white">${order + 1}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const cnt = state.pickedGrid.length;
+      for (let i = 0; i < 3; i++) {
+        const box = document.getElementById('slot-ind-' + i);
+        const lbl = state.product.slots[i];
+        if (i < cnt) {
+          box.className = 'rounded-xl border border-rose bg-rose/25 p-2 text-center transition-all';
+          box.innerHTML = `<span class="text-[10px] font-bold text-[#FFD5DF] block">선택 완료 ✓</span><span class="text-[11px] font-bold text-white">${lbl}</span>`;
+        } else if (i === cnt) {
+          box.className = 'rounded-xl border border-gold/75 bg-gold/15 p-2 text-center transition-all';
+          box.innerHTML = `<span class="text-[10px] font-bold text-gold block">CARD 0${i + 1}</span><span class="text-[11px] font-semibold text-white">${lbl}</span>`;
+        } else {
+          box.className = 'rounded-xl border border-white/15 bg-white/5 p-2 text-center transition-all';
+          box.innerHTML = `<span class="text-[10px] font-bold text-white/45 block">CARD 0${i + 1}</span><span class="text-[11px] font-medium text-white/65">${lbl}</span>`;
+        }
+      }
+
+      const btn = document.getElementById('btn-reveal');
+      btn.disabled = cnt < 3;
+      btn.textContent = cnt === 3 ? '타로 결과 확인하기' : `카드 ${3 - cnt}장을 더 선택해 주세요`;
+    }
+
+    function toggleCardPick(idx) {
+      const pos = state.pickedGrid.indexOf(idx);
+      if (pos !== -1) state.pickedGrid.splice(pos, 1);
+      else if (state.pickedGrid.length < 3) state.pickedGrid.push(idx);
+      renderCardGrid();
+    }
+
+    function autoPickThree() {
+      const btn = document.getElementById('btn-auto-pick');
+      btn.disabled = true;
+      const avail = [0, 1, 2, 3, 4, 5].filter(i => !state.pickedGrid.includes(i)).sort(() => Math.random() - 0.5);
+      const need = 3 - state.pickedGrid.length;
+      for (let k = 0; k < need; k++) {
+        setTimeout(() => {
+          state.pickedGrid.push(avail[k]);
+          renderCardGrid();
+          if (k === need - 1) btn.disabled = false;
+        }, k * 300);
+      }
+      if (need === 0) btn.disabled = false;
+    }
+
+    function runReadingAnimation() {
+      openModal('reading-overlay');
+      state.drawnCards = [...TAROT_DECK].sort(() => Math.random() - 0.5).slice(0, 3);
+      state.gaugeScore = state.product.gaugeBase + Math.floor(Math.random() * 11);
+
+      setTimeout(() => {
+        closeModal('reading-overlay');
+        renderStep4();
+        goFunnelStep(4);
+      }, 1400);
+    }
+
+    // Step 4: Free Diagnosis & Blurred Paywall
+    function renderStep4() {
+      const p = state.product;
+      const [c1, c2, c3] = state.drawnCards;
+
+      document.getElementById('s4-meta').textContent = `${state.userName}님 · ${state.situation}`;
+      document.getElementById('s4-title').textContent = p.title;
+
+      document.getElementById('s4-cards-trio').innerHTML = state.drawnCards.map((c, i) => `
+        <div onclick="openCardZoom(${i})" class="flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
+          <div class="w-full aspect-[2/3] rounded-xl overflow-hidden border border-gold/80 shadow-md">
+            ${renderTarotCardSVG(c)}
+          </div>
+          <span class="text-[10.5px] font-bold text-ink text-center leading-tight">${p.slots[i]}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('s4-gauge-label').textContent = p.gaugeLabel;
+      document.getElementById('s4-gauge-val').textContent = `${state.gaugeScore}${p.gaugeUnit}`;
+      document.getElementById('s4-gauge-summary').textContent = `겉으로 보이는 거리감보다 긍정 에너지가 훨씬 높게 나타납니다.`;
+
+      const bar = document.getElementById('s4-gauge-bar');
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = `${Math.min(state.gaugeScore, 98)}%`; }, 120);
+
+      document.getElementById('s4-free1-body').innerHTML = `<strong>${state.userName}님</strong>의 '${state.situation}' 흐름에서 첫 번째 자리에 놓인 <strong>${c1.kor} (${c1.eng})</strong> 카드는 지금 가장 선명하게 드러난 에너지를 보여줍니다. ${c1.meaning}`;
+
+      document.getElementById('s4-free2-title').textContent = `${c2.kor} × ${c3.kor} 카드가 만든 현재 시너지`;
+      document.getElementById('s4-free2-body').innerHTML = `선택하신 <strong>“${state.question}”</strong>에 대해 두 번째 카드 <strong>${c2.kor}</strong>와 세 번째 카드 <strong>${c3.kor}</strong>가 맞물리며, 정체기를 지나 부드러운 전환점으로 향하고 있음을 암시합니다.`;
+    }
+
+    function openCardZoom(idx) {
+      const c = state.drawnCards[idx];
+      document.getElementById('zoom-deck-badge').textContent = c.deck;
+      document.getElementById('zoom-orient-badge').textContent = c.orient;
+      document.getElementById('zoom-svg-box').innerHTML = renderTarotCardSVG(c);
+      document.getElementById('zoom-title').textContent = `${c.kor} (${c.eng})`;
+      document.getElementById('zoom-keywords').textContent = c.kw;
+      document.getElementById('zoom-meaning').textContent = c.meaning;
+      openModal('card-zoom-modal');
+    }
+
+    // Step 5: PG Simple Payment
+    function openPgModal() {
+      document.getElementById('pg-prod-title').textContent = `[러비너프 AI 타로] ${state.product.title} 심층 8P 리포트`;
+      openModal('pg-modal');
+    }
+
+    function selectPgMethod(btn) {
+      document.querySelectorAll('.pg-btn').forEach(b => {
+        b.className = 'pg-btn py-3 rounded-xl border border-line bg-white text-ink text-[13px] font-medium';
+      });
+      btn.className = 'pg-btn py-3 rounded-xl border-2 border-rose bg-blushSoft text-roseDeep text-[13px] font-bold';
+    }
+
+    function completePgPayment() {
+      const btn = document.getElementById('pg-pay-btn');
+      btn.textContent = '결제 확인 중...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = '4,900원 결제하고 심층 8P 열기';
+        btn.disabled = false;
+        closeModal('pg-modal');
+
+        state.archive.unshift({
+          id: 'REP-' + Date.now(),
+          date: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 저장',
+          productId: state.product.id,
+          productTitle: state.product.title,
+          userName: state.userName,
+          situation: state.situation,
+          question: state.question,
+          cardIds: state.drawnCards.map(c => c.id),
+          cardNames: state.drawnCards.map(c => c.kor),
+          gaugeScore: state.gaugeScore
+        });
+        saveArchive();
+
+        renderStep6Report();
+        goFunnelStep(6);
+        showToast('결제가 완료되어 심층 8P 리포트가 보관함에 저장되었습니다!');
+      }, 600);
+    }
+
+    // Step 6: 8-Page Deep Report (PAGE 01 ~ PAGE 08)
+    function renderStep6Report() {
+      const p = state.product;
+      const [c1, c2, c3] = state.drawnCards;
+      const u = state.userName;
+
+      document.getElementById('s6-title').textContent = p.title;
+      document.getElementById('s6-meta').textContent = `${u}님 · ${state.situation} · ${c1.kor} / ${c2.kor} / ${c3.kor}`;
+
+      const script1Title = p.isNewYear ? '럭키 루틴 1 · 2027 상반기 흐름 열기' : '카톡 초안 1 · 가벼운 일상 노크형';
+      const script1Text = p.isNewYear
+        ? `매주 일요일 저녁, 2027년에 이루고 싶은 작은 목표 1가지를 적고 따뜻한 차 한 잔과 함께 마음을 정돈합니다.`
+        : `오늘 문득 예전에 같이 얘기했던 곳 지나가다 생각났어요ㅎㅎ 요즘도 정신없이 바쁘죠? 오늘 하루도 고생 많았어요!`;
+
+      const script2Title = p.isNewYear ? '럭키 다짐 2 · 나를 지키는 확언' : '카톡 초안 2 · 부담 0% 안부형';
+      const script2Text = p.isNewYear
+        ? `나는 조급함 대신 여유로운 시선으로, 2027년에 찾아오는 좋은 인연과 기회를 기꺼이 맞이한다.`
+        : `갑자기 날씨가 확 달라졌네요! 잘 지내고 있는지 문득 궁금해서 슬쩍 안부 남겨요 :) 답장은 편할 때 천천히 해요!`;
+
+      document.getElementById('report-pages-box').innerHTML = `
+        <!-- P1 -->
+        <article id="rp-1" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 01 · 종합 요약 &amp; 3카드 시너지 맵</span><span>${state.gaugeScore}${p.gaugeUnit}</span></div>
+          <h3 class="font-serif text-[17.5px] font-bold text-ink">${u}님의 3카드 종합 리딩</h3>
+          <div class="bg-blush border border-line rounded-2xl p-4 flex items-center justify-between">
+            <div><span class="text-[11.5px] text-muted block">${p.gaugeLabel}</span><strong class="text-[28px] font-extrabold text-roseDeep">${state.gaugeScore}${p.gaugeUnit}</strong></div>
+            <div class="text-right text-[12px] text-muted"><strong class="text-ink block">${c1.kor} · ${c2.kor} · ${c3.kor}</strong><span>긍정 전환 흐름</span></div>
+          </div>
+          <p class="text-[13.5px] text-[#453840] leading-relaxed">
+            선택하신 질문 “${state.question}”에 대해 3장의 카드는 정체 구간을 지나 부드러운 전환점으로 향하고 있음을 보여줍니다.
+          </p>
+        </article>
+
+        <!-- P2 -->
+        <article id="rp-2" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 02 · ${p.isNewYear ? '2027 상반기 핵심 기운' : '겉으로 드러난 태도 vs 숨겨진 본심'}</span><span>${c2.kor}</span></div>
+          <div class="flex gap-3.5 items-center">
+            <div class="w-[72px] aspect-[2/3] rounded-lg overflow-hidden border border-gold shrink-0">${renderTarotCardSVG(c2)}</div>
+            <div>
+              <h3 class="font-serif text-[16.5px] font-bold text-ink">${c2.kor} (${c2.eng})</h3>
+              <p class="text-[11.5px] font-semibold text-rose mt-0.5">${c2.kw}</p>
+            </div>
+          </div>
+          <div class="bg-[#FBF4EB] border border-[#E8C99B] rounded-2xl p-4 text-[13.5px] text-[#442C22] leading-relaxed">
+            ${p.isNewYear
+              ? `“2027년 상반기의 작은 선택 하나가 하반기 전체의 분위기를 바꿉니다. ${c2.kor} 카드가 가리키듯, 억지로 애쓰기보다 마음이 편안해지는 방향을 믿어보세요.”`
+              : `“솔직히 ${u}님한테 마음이 없는 게 아니야. 다만 내가 먼저 다가갔을 때 어색해질까 봐 눈치를 보고 있었어. 네가 가볍게 먼저 말을 걸어주면 나도 훨씬 편하게 다가갈 수 있을 것 같아.”`
+            }
+          </div>
+        </article>
+
+        <!-- P3 -->
+        <article id="rp-3" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-2.5">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 03 · 흐름을 막고 있는 진짜 변수</span><span>${c1.kor} × ${c2.kor}</span></div>
+          <h3 class="font-serif text-[16.5px] font-bold text-ink">작은 침묵을 오해로 키우는 심리적 거리</h3>
+          <p class="text-[13.5px] text-[#453840] leading-relaxed">
+            지금 가장 큰 변수는 상대의 속도 차이나 일시적인 여유 부족을 곧바로 부정적인 신호로 단정 짓는 조급함입니다. ${c1.kor} 카드의 기운을 볼 때, 한 박자 여유를 두는 것만으로 흐름이 훨씬 부드럽게 풀립니다.
+          </p>
+        </article>
+
+        <!-- P4 -->
+        <article id="rp-4" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 04 · ${p.isNewYear ? '2027 분기별 타이밍 캘린더' : '다가오는 30일 타이밍 캘린더'}</span><span>${c3.kor}</span></div>
+          <div class="space-y-2 text-[13px]">
+            <div class="bg-blush rounded-xl p-3"><strong class="text-roseDeep">${p.isNewYear ? '1분기 (준비기):' : '1~10일 차 (숨 고르기):'}</strong> 조급함을 내려놓고 내 일상의 균형을 다지는 구간입니다.</div>
+            <div class="bg-[#FDF5EA] border border-gold rounded-xl p-3"><strong class="text-goldDeep">${p.isNewYear ? '2~3분기 (골든타임 ★):' : '11~20일 차 (골든타임 ★):'}</strong> <strong>${c3.kor}</strong>의 기운이 열리며 가장 자연스럽게 흐름이 움직입니다.</div>
+            <div class="bg-[#F7F3F5] rounded-xl p-3"><strong class="text-ink">${p.isNewYear ? '4분기 (결실기):' : '21~30일 차 (안정기):'}</strong> 어색함이 걷히고 한 단계 깊어진 안정감으로 이어집니다.</div>
+          </div>
+        </article>
+
+        <!-- P5 -->
+        <article id="rp-5" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-2.5">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 05 · ${p.isNewYear ? '행운을 부르는 핵심 포인트' : '상대가 반응하는 결정적 트리거'}</span><span>KEY TRIGGER</span></div>
+          <h3 class="font-serif text-[16.5px] font-bold text-ink">부담 없는 밝은 톤과 사소한 공감</h3>
+          <p class="text-[13.5px] text-[#453840] leading-relaxed">
+            진지한 결론을 요구하기보다 일상 속 사소한 공감 한 마디를 던질 때 가장 빠르게 마음이 열립니다. 가벼운 유머와 따뜻한 배려가 결정적 트리거로 작용합니다.
+          </p>
+        </article>
+
+        <!-- P6 -->
+        <article id="rp-6" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 06 · 피해야 할 말과 행동 주의보</span><span>CAUTION</span></div>
+          <div class="grid grid-cols-2 gap-2.5 text-[12.5px]">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+              <strong class="text-emerald-800 block mb-1">✓ 추천 액션</strong>
+              · 가벼운 일상 공유<br/>· 편안한 톤 유지<br/>· 내 루틴에 집중
+            </div>
+            <div class="bg-blush border border-rosePale rounded-xl p-3.5">
+              <strong class="text-roseDeep block mb-1">✕ 주의 행동</strong>
+              · 답장 속도 추궁<br/>· 장문의 감정 확인<br/>· 성급한 단정
+            </div>
+          </div>
+        </article>
+
+        <!-- P7 -->
+        <article id="rp-7" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 07 · ${p.isNewYear ? '2027 럭키 루틴 & 확언' : '실전 카톡 초안 2종'}</span><span>원터치 복사</span></div>
+          <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 flex flex-col gap-2">
+            <div class="flex justify-between items-center gap-2">
+              <strong class="text-[12px] text-[#854D0E]">${script1Title}</strong>
+              <button type="button" onclick="copyToClipboard('${script1Text}', '초안 1이 클립보드에 복사되었습니다!')" class="bg-white border border-[#D97706] text-[#854D0E] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 no-print">복사하기</button>
+            </div>
+            <p class="bg-white rounded-xl p-3 text-[13px] font-medium text-ink leading-relaxed">“${script1Text}”</p>
+          </div>
+          <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 flex flex-col gap-2">
+            <div class="flex justify-between items-center gap-2">
+              <strong class="text-[12px] text-[#854D0E]">${script2Title}</strong>
+              <button type="button" onclick="copyToClipboard('${script2Text}', '초안 2가 클립보드에 복사되었습니다!')" class="bg-white border border-[#D97706] text-[#854D0E] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 no-print">복사하기</button>
+            </div>
+            <p class="bg-white rounded-xl p-3 text-[13px] font-medium text-ink leading-relaxed">“${script2Text}”</p>
+          </div>
+        </article>
+
+        <!-- P8 -->
+        <article id="rp-8" class="print-break bg-white border border-line rounded-[20px] p-5 shadow-2xs flex flex-col gap-3">
+          <div class="flex justify-between text-[11px] font-bold text-roseDeep"><span>PAGE 08 · 마스터 최종 조언 &amp; 심화 질문 가이드</span><span>FINAL NOTE</span></div>
+          <h3 class="font-serif text-[16.5px] font-bold text-ink">${u}님을 위한 러비너프 최종 조언</h3>
+          <p class="text-[13.5px] text-[#453840] leading-relaxed">
+            지금의 여백은 끝이 아니라 더 좋은 흐름으로 건너가기 직전의 숨 고르기입니다. <strong>${c3.kor}</strong> 카드가 전하는 따뜻한 신호를 믿고, 가벼운 미소로 다음 걸음을 내디뎌 보세요.
+          </p>
+          <div class="bg-blush border border-line rounded-xl p-3.5 text-[12.5px] text-[#453840]">
+            <strong class="text-roseDeep block mb-1">1:1 전화타로 심화 질문 추천</strong>
+            · “${u}님이 먼저 연락했을 때 상대방의 즉각적인 반응은 어떨까요?”<br/>
+            · “이번 달 중 가장 흐름이 좋은 정확한 날짜는 언제인가요?”
+          </div>
+        </article>
+      `;
+    }
+
+    function jumpToPage(num) {
+      const el = document.getElementById('rp-' + num);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================
+    // 6. INITIALIZATION & URL PARAMETER DIRECT ROUTING
+    // =========================================================
+    window.onload = function() {
+      loadStorage();
+      updateArchiveBadge();
+      renderHomeGrid();
+      renderCounselors();
+      document.getElementById('daily-back-face').innerHTML = renderCardBackHTML();
+
+      // Direct Ad URL Routing: ?product=mind|reunion|crush|newyear2027
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const prodParam = params.get('product');
+        if (prodParam && PRODUCTS.some(p => p.id === prodParam)) {
+          openProductCover(prodParam);
+        }
+      } catch (e) {}
+    };
+  </script>
+</body>
+</html>
