@@ -740,6 +740,8 @@
         id: 'mind',
         coverBase: 'cover1',
         numBase: '1',
+        kakaoName: 'KakaoTalk_20261217_091736485.png',
+        thumbPos: 'object-[50%_62%]',
         title: '그 사람의 속마음',
         subtitle: '오늘 밤, 그 사람도 나를 생각하고 있을까?',
         s2Heading: '현재 관계와 가장 궁금한 질문을 골라주세요',
@@ -762,6 +764,8 @@
         id: 'reunion',
         coverBase: 'cover2',
         numBase: '2',
+        kakaoName: 'KakaoTalk_20261217_091631129.png',
+        thumbPos: 'object-[50%_58%]',
         title: '오늘의 재회확률',
         subtitle: '빗소리 너머, 다시 닿을 인연의 확률',
         s2Heading: '이별 후 현재 상황을 알려주세요',
@@ -784,6 +788,8 @@
         id: 'crush',
         coverBase: 'cover3',
         numBase: '3',
+        kakaoName: 'KakaoTalk_20261217_091635637.png',
+        thumbPos: 'object-[50%_60%]',
         title: '지금 나를 좋아하는 사람',
         subtitle: '노을빛처럼 조용히 다가오는 마음',
         s2Heading: '현재 연애 상태와 궁금한 점을 골라주세요',
@@ -806,6 +812,8 @@
         id: 'newyear',
         coverBase: 'cover4',
         numBase: '4',
+        kakaoName: 'KakaoTalk_20261217_091730053.png',
+        thumbPos: 'object-[50%_42%]',
         title: '2027 신년 타로 총운',
         subtitle: '새벽빛 아래 열리는 나의 새해 흐름',
         s2Heading: '2027년 현재 상황과 핵심 고민을 골라주세요',
@@ -917,37 +925,54 @@
     // =========================================================
     // 3. ROBUST GIT IMAGE LOADER + FALLBACK LYRICAL SVG SCENES
     // =========================================================
-    function getCoverCandidates(base, num) {
-      return [
-        `./${base}.png`,
-        `./${base}.jpg`,
-        `./${base}.jpeg`,
-        `./${base}.webp`,
-        `./${base}.PNG`,
-        `./${base}.JPG`,
-        `./images/${base}.png`,
-        `./images/${base}.jpg`,
-        `./images/${base}.jpeg`,
-        `./images/${base}.webp`,
-        `./img/${base}.png`,
-        `./img/${base}.jpg`,
-        `./assets/${base}.png`,
-        `./assets/${base}.jpg`,
-        `./${num}.png`,
-        `./${num}.jpg`
-      ];
+    const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/onesiin888/lovenoughtaro/main';
+
+    function isEphemeralPreviewOrigin() {
+      try {
+        const p = window.location.protocol;
+        return p === 'blob:' || p === 'data:' || p === 'about:';
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function getCoverCandidates(base, num, kakaoName) {
+      const candidates = [];
+      // In Gemini Preview (blob:/about:), load directly from the public GitHub repo
+      if (isEphemeralPreviewOrigin()) {
+        if (kakaoName) candidates.push(`${GITHUB_RAW_BASE}/${kakaoName}`);
+        candidates.push(`${GITHUB_RAW_BASE}/${base}.png`, `${GITHUB_RAW_BASE}/${base}.jpg`);
+        return candidates;
+      }
+      // On GitHub Pages / Netlify / Vercel, prioritize exact same-origin file, then GitHub Raw backup
+      if (kakaoName) {
+        candidates.push(`./${kakaoName}`);
+        candidates.push(`${GITHUB_RAW_BASE}/${kakaoName}`);
+      }
+      const exts = ['png', 'jpg', 'jpeg', 'webp'];
+      const dirs = ['.', './images', './img', './assets'];
+      const names = [base, `${num}`];
+      dirs.forEach(dir => {
+        names.forEach(name => {
+          exts.forEach(ext => {
+            candidates.push(`${dir}/${name}.${ext}`);
+          });
+        });
+      });
+      return candidates;
     }
 
     function handleCoverError(imgEl) {
       if (!imgEl || !imgEl.getAttribute) return;
       const base = imgEl.getAttribute('data-base');
       const num = imgEl.getAttribute('data-num');
+      const kakao = imgEl.getAttribute('data-kakao') || '';
       if (!base) {
         imgEl.style.display = 'none';
         return;
       }
       const step = parseInt(imgEl.getAttribute('data-step') || '0', 10);
-      const candidates = getCoverCandidates(base, num);
+      const candidates = getCoverCandidates(base, num, kakao);
       const nextStep = step + 1;
       if (nextStep < candidates.length) {
         imgEl.setAttribute('data-step', String(nextStep));
@@ -957,8 +982,22 @@
       }
     }
 
-    // Explicitly expose globally AND bind capture-phase error listener (prevents ReferenceError in any environment)
+    function revealLoadedCovers() {
+      document.querySelectorAll('img[data-base]').forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          img.style.opacity = '1';
+        }
+      });
+    }
+
+    // Explicitly expose globally AND bind capture-phase load/error listeners
     window.handleCoverError = handleCoverError;
+    document.addEventListener('load', function(e) {
+      const target = e && e.target;
+      if (target && target.tagName === 'IMG' && target.hasAttribute('data-base')) {
+        target.style.opacity = '1';
+      }
+    }, true);
     document.addEventListener('error', function(e) {
       const target = e && e.target;
       if (target && target.tagName === 'IMG' && target.hasAttribute('data-base')) {
@@ -1120,17 +1159,14 @@
       `;
     }
 
-    function renderProductMediaHTML(product) {
-      // In ephemeral blob:/data:/about: preview iframes, render built-in SVG directly with zero broken requests
-      if (isEphemeralPreviewOrigin()) {
-        return `
-          <div class="relative w-full h-full overflow-hidden">
-            <div class="absolute inset-0 w-full h-full">${getFallbackSceneSVG(product.id)}</div>
-          </div>
-        `;
-      }
-      // On GitHub Pages / Netlify / Vercel / HTTP(S), load relative cover image and fall back seamlessly
-      const primarySrc = `./${product.coverBase}.png`;
+    function renderProductMediaHTML(product, isThumb) {
+      // Load uploaded GitHub images in BOTH Gemini Preview (via public GitHub Raw) and GitHub Pages (via relative path)
+      // Apply per-image focal crop on 3:4 thumbnails and slight scale to cleanly tuck away the bottom-right sparkle mark
+      const candidates = getCoverCandidates(product.coverBase, product.numBase, product.kakaoName);
+      const primarySrc = candidates[0];
+      const imgPositionClass = isThumb
+        ? `${product.thumbPos || 'object-center'} scale-[1.05]`
+        : 'object-center scale-[1.03]';
       return `
         <div class="relative w-full h-full overflow-hidden">
           <div class="absolute inset-0 w-full h-full">${getFallbackSceneSVG(product.id)}</div>
@@ -1139,8 +1175,11 @@
             alt="${product.title}"
             data-base="${product.coverBase}"
             data-num="${product.numBase}"
+            data-kakao="${product.kakaoName || ''}"
             data-step="0"
-            class="relative z-[1] w-full h-full object-cover"
+            onload="this.style.opacity='1'"
+            style="opacity: 0; transition: opacity 0.25s ease;"
+            class="absolute inset-0 z-[1] w-full h-full object-cover ${imgPositionClass}"
           />
         </div>
       `;
@@ -1261,12 +1300,13 @@
       if (!grid) return;
       grid.innerHTML = PRODUCTS.map(p => `
         <div onclick="openProductCover('${p.id}')" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-twilight cursor-pointer shadow-[0_8px_22px_rgba(38,29,34,0.1)] active:scale-[0.98] transition-transform">
-          ${renderProductMediaHTML(p)}
+          ${renderProductMediaHTML(p, true)}
           <div class="absolute inset-0 z-[2] bg-gradient-to-t from-twilight/85 via-twilight/10 to-transparent flex items-end p-3.5 pointer-events-none">
             <span class="font-serif text-[16.5px] font-bold text-white leading-snug drop-shadow">${p.title}</span>
           </div>
         </div>
       `).join('');
+      revealLoadedCovers();
     }
 
     // Search Modal
@@ -1290,7 +1330,7 @@
       }
       box.innerHTML = matched.map(p => `
         <button type="button" onclick="closeModal('search-modal'); openProductCover('${p.id}');" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-blush text-left transition-colors">
-          <div class="w-11 h-14 rounded-lg overflow-hidden bg-twilight shrink-0">${renderProductMediaHTML(p)}</div>
+          <div class="w-11 h-14 rounded-lg overflow-hidden bg-twilight shrink-0">${renderProductMediaHTML(p, true)}</div>
           <div class="min-w-0">
             <p class="font-serif text-[14.5px] font-bold text-ink">${p.title}</p>
             <p class="text-[12px] text-muted truncate mt-0.5">${p.subtitle}</p>
@@ -1471,7 +1511,8 @@
       document.getElementById('funnel-shell').classList.remove('hidden');
 
       // Step 0 Cover
-      document.getElementById('cover-media-layer').innerHTML = renderProductMediaHTML(state.product);
+      document.getElementById('cover-media-layer').innerHTML = renderProductMediaHTML(state.product, false);
+      revealLoadedCovers();
       document.getElementById('cover-title').textContent = state.product.title;
       document.getElementById('cover-subtitle').textContent = state.product.subtitle;
 
